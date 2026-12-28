@@ -1,0 +1,156 @@
+name: PathBlock
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: ja
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  PathBlock:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Shared
+    dependencies:
+      - target: ContentBlocker
+      - target: WebExtension
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: PathBlock
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
+            CFBundleURLSchemes: [pathblock]
+        PBAppGroupIdentifier: $(PB_APP_GROUP)
+        PBContentBlockerIdentifier: $(PB_BUNDLE_PREFIX).ContentBlocker
+    entitlements:
+      path: App/PathBlock.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(PB_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX)
+        GENERATE_INFOPLIST_FILE: NO
+
+  ContentBlocker:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ContentBlocker
+      - path: Shared
+    info:
+      path: ContentBlocker/Info.plist
+      properties:
+        CFBundleDisplayName: PathBlock ブロッカー
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        PBAppGroupIdentifier: $(PB_APP_GROUP)
+        PBContentBlockerIdentifier: $(PB_BUNDLE_PREFIX).ContentBlocker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler
+    entitlements:
+      path: ContentBlocker/ContentBlocker.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(PB_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX).ContentBlocker
+        GENERATE_INFOPLIST_FILE: NO
+
+  WebExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WebExtension
+        excludes:
+          - "Resources/**"
+      - path: WebExtension/Resources
+        excludes:
+          - "adapters/**"
+        buildPhase: resources
+      - path: WebExtension/Resources/adapters
+        type: folder
+        buildPhase: resources
+      - path: Shared
+    info:
+      path: WebExtension/Info.plist
+      properties:
+        CFBundleDisplayName: PathBlock SPA ガード
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        PBAppGroupIdentifier: $(PB_APP_GROUP)
+        PBContentBlockerIdentifier: $(PB_BUNDLE_PREFIX).ContentBlocker
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: WebExtension/WebExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(PB_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX).WebExtension
+        GENERATE_INFOPLIST_FILE: NO
+
+  PathBlockTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+        excludes:
+          - "**/*.js"
+          - "fixtures/**"
+      - path: Tests/fixtures
+        buildPhase: resources
+      - path: Shared
+      - path: App/Services
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX).Tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  PathBlock:
+    build:
+      targets:
+        PathBlock: all
+        PathBlockTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - PathBlockTests
+    archive:
+      config: Release
