@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "PathBlock SPA ガード",
+  "description": "ページを読み込み直さずに切り替わる画面（SPA）でも、PathBlock のルールに一致する URL から離脱します。",
+  "version": "0.1.0",
+  "background": {
+    "scripts": ["matcher.js", "background.js"],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.x.com/*",
+        "*://*.twitter.com/*",
+        "*://*.instagram.com/*",
+        "*://*.reddit.com/*"
+      ],
+      "js": ["matcher.js", "adapters/youtube.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "PathBlock",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["nativeMessaging", "storage", "activeTab"],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://*.x.com/*",
+    "*://*.twitter.com/*",
+    "*://*.instagram.com/*",
+    "*://*.reddit.com/*"
+  ]
+}
