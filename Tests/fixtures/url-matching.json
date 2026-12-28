@@ -1,0 +1,159 @@
+{
+  "description": "Swift (RuleMatcher / RuleCompiler)、JavaScript (matcher.js)、WebKit のコンテンツブロッカーで共通に使う URL 判定フィクスチャ。HSTS 対象ホストでは http の URL が https に昇格してから照合されるため、http のポート指定の負例には HSTS 対象外のホストを使う。",
+  "groups": [
+    {
+      "name": "仕様書 4.4: youtube.com とサブドメインの /shorts 以下",
+      "rule": { "host": "youtube.com", "includeSubdomains": true, "path": "/shorts", "match": "subtree" },
+      "cases": [
+        { "url": "https://youtube.com/shorts", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/shorts/", "expected": "BLOCK" },
+        { "url": "https://m.youtube.com/shorts/abc", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/shorts?foo=1", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/shorts#abc", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/watch?v=abc", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/shorts_archive", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/shortstuff", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/foo/shorts", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/Shorts", "expected": "ALLOW" },
+        { "url": "https://notyoutube.com/shorts", "expected": "ALLOW" },
+        { "url": "https://youtube.com.evil.example/shorts", "expected": "ALLOW" },
+
+        { "url": "http://www.youtube.com/shorts/abc?x=1", "expected": "BLOCK" },
+        { "url": "https://a.b.youtube.com/shorts", "expected": "BLOCK" },
+        { "url": "HTTPS://WWW.YouTube.COM/shorts/abc", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com:443/shorts", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/shorts/abc/def?x=1#y", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/a/../shorts", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/a/%2e%2e/shorts/x", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com/./shorts", "expected": "BLOCK" },
+        { "url": "https://user@www.youtube.com/shorts", "expected": "BLOCK" },
+        { "url": "https://user:pass@m.youtube.com/shorts/abc?x=1", "expected": "BLOCK" },
+        { "url": "https://www.youtube.com@example.com/shorts", "expected": "ALLOW" },
+        { "url": "https://example.com/@www.youtube.com/shorts", "expected": "ALLOW" },
+        { "url": "https://example.com?@www.youtube.com/shorts", "expected": "ALLOW" },
+        { "url": "https://example.com#@www.youtube.com/shorts", "expected": "ALLOW" },
+
+        { "url": "https://www.youtube.com/", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/results?search_query=shorts", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/watch?next=/shorts/abc", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/watch#/shorts", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/shorts/..", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/shorts/../watch", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/shorts%2Fabc", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com/%73horts", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com:8443/shorts", "expected": "ALLOW" },
+        { "url": "https://www.youtube.com./shorts", "expected": "ALLOW" },
+        { "url": "https://youtube.com.shorts.example/shorts-not/", "expected": "ALLOW" },
+        { "url": "https://example.com/?u=https://www.youtube.com/shorts", "expected": "ALLOW" },
+        { "url": "https://example.com/https://www.youtube.com/shorts", "expected": "ALLOW" },
+        { "url": "ftp://www.youtube.com/shorts", "expected": "ALLOW" },
+        { "url": "about:blank", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "指定ホストのみ",
+      "rule": { "host": "www.youtube.com", "includeSubdomains": false, "path": "/shorts", "match": "subtree" },
+      "cases": [
+        { "url": "https://www.youtube.com/shorts/abc", "expected": "BLOCK" },
+        { "url": "https://youtube.com/shorts/abc", "expected": "ALLOW" },
+        { "url": "https://m.youtube.com/shorts/abc", "expected": "ALLOW" },
+        { "url": "https://a.www.youtube.com/shorts/abc", "expected": "ALLOW" },
+        { "url": "https://wwwwyoutube.com/shorts", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "パス完全一致",
+      "rule": { "host": "example.com", "includeSubdomains": true, "path": "/feed", "match": "exact" },
+      "cases": [
+        { "url": "https://example.com/feed", "expected": "BLOCK" },
+        { "url": "https://example.com/feed?tab=1", "expected": "BLOCK" },
+        { "url": "https://example.com/feed#top", "expected": "BLOCK" },
+        { "url": "https://sub.example.com/feed", "expected": "BLOCK" },
+        { "url": "https://example.com/feed/", "expected": "ALLOW" },
+        { "url": "https://example.com/feed/item", "expected": "ALLOW" },
+        { "url": "https://example.com/feeds", "expected": "ALLOW" },
+        { "url": "https://example.com/Feed", "expected": "ALLOW" },
+        { "url": "http://example.com:80/feed", "expected": "BLOCK" },
+        { "url": "http://example.com:443/feed", "expected": "ALLOW" },
+        { "url": "https://example.com:80/feed", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "完全一致で末尾スラッシュ付きのパス",
+      "rule": { "host": "example.com", "includeSubdomains": false, "path": "/feed/", "match": "exact" },
+      "cases": [
+        { "url": "https://example.com/feed/", "expected": "BLOCK" },
+        { "url": "https://example.com/feed/?a=1", "expected": "BLOCK" },
+        { "url": "https://example.com/feed", "expected": "ALLOW" },
+        { "url": "https://example.com/feed/a", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "ルート以下（ホスト全体）",
+      "rule": { "host": "example.org", "includeSubdomains": false, "path": "/", "match": "subtree" },
+      "cases": [
+        { "url": "https://example.org", "expected": "BLOCK" },
+        { "url": "https://example.org/", "expected": "BLOCK" },
+        { "url": "https://example.org/a/b?c#d", "expected": "BLOCK" },
+        { "url": "https://example.org?x=1", "expected": "BLOCK" },
+        { "url": "https://sub.example.org/", "expected": "ALLOW" },
+        { "url": "https://example.org.evil.example/", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "ルートの完全一致",
+      "rule": { "host": "example.net", "includeSubdomains": false, "path": "/", "match": "exact" },
+      "cases": [
+        { "url": "https://example.net", "expected": "BLOCK" },
+        { "url": "https://example.net/", "expected": "BLOCK" },
+        { "url": "https://example.net/?q=1", "expected": "BLOCK" },
+        { "url": "https://example.net/#top", "expected": "BLOCK" },
+        { "url": "https://example.net/a", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "非 ASCII パス（UTF-8 のパーセントエンコードへ正規化）",
+      "rule": { "host": "example.com", "includeSubdomains": false, "path": "/%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA", "match": "subtree" },
+      "cases": [
+        { "url": "https://example.com/カテゴリ", "expected": "BLOCK" },
+        { "url": "https://example.com/カテゴリ/1", "expected": "BLOCK" },
+        { "url": "https://example.com/%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA?x", "expected": "BLOCK" },
+        { "url": "https://example.com/カテゴリー", "expected": "ALLOW" },
+        { "url": "https://example.com/%e3%82%ab%e3%83%86%e3%82%b4%e3%83%aa", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "パーセントエンコードの保持と空白",
+      "rule": { "host": "example.com", "includeSubdomains": false, "path": "/a%2Fb/c%20d", "match": "subtree" },
+      "cases": [
+        { "url": "https://example.com/a%2Fb/c%20d", "expected": "BLOCK" },
+        { "url": "https://example.com/a%2Fb/c d/e", "expected": "BLOCK" },
+        { "url": "https://example.com/a/b/c%20d", "expected": "ALLOW" },
+        { "url": "https://example.com/a%2fb/c%20d", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "正規表現のメタ文字を含むパス",
+      "rule": { "host": "example.com", "includeSubdomains": false, "path": "/a.b+c(1)/$x", "match": "subtree" },
+      "cases": [
+        { "url": "https://example.com/a.b+c(1)/$x", "expected": "BLOCK" },
+        { "url": "https://example.com/a.b+c(1)/$x/y", "expected": "BLOCK" },
+        { "url": "https://example.com/aXb+c(1)/$x", "expected": "ALLOW" },
+        { "url": "https://example.com/a.bbc(1)/$x", "expected": "ALLOW" },
+        { "url": "https://example.com/a.b+c1/$x", "expected": "ALLOW" }
+      ]
+    },
+    {
+      "name": "国際化ドメイン名（IDNA の ASCII 表現で比較）",
+      "rule": { "host": "xn--wgv71a119e.jp", "includeSubdomains": true, "path": "/news", "match": "subtree" },
+      "cases": [
+        { "url": "https://xn--wgv71a119e.jp/news", "expected": "BLOCK" },
+        { "url": "https://日本語.jp/news/1", "expected": "BLOCK" },
+        { "url": "https://www.日本語.jp/news", "expected": "BLOCK" },
+        { "url": "https://日本語.jp/", "expected": "ALLOW" },
+        { "url": "https://日本.jp/news", "expected": "ALLOW" }
+      ]
+    }
+  ]
+}
