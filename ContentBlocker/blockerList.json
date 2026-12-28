@@ -1,0 +1,12 @@
+[
+  {
+    "action": {
+      "type": "block"
+    },
+    "trigger": {
+      "resource-type": ["top-document"],
+      "url-filter": "^https?://pathblock-placeholder\\.invalid/",
+      "url-filter-is-case-sensitive": true
+    }
+  }
+]
