@@ -9,20 +9,36 @@ const Matcher = globalThis.ShortBlockMatcher;
 // Safari はこの値を無視して、拡張機能を含むアプリの Native Handler に届ける。
 const NATIVE_APP_ID = "application.id";
 const STORAGE_KEY = "shortblock";
+// 同じサイトからの同期は、この間隔より短くは Native Handler に問い合わせない。
+const SYNC_INTERVAL_MS = 30000;
 
 let inflightSync = null;
+// サイト（ホスト名）ごとの、最後に Native Handler へ問い合わせた時刻。
+const lastSyncByHost = new Map();
 
 async function readCache() {
   const stored = await api.storage.local.get(STORAGE_KEY);
   return stored[STORAGE_KEY] ?? null;
 }
 
-async function syncFromNative() {
+function summary(cache, extra) {
+  return {
+    hasCache: Boolean(cache?.configuration),
+    revision: cache?.configuration?.revision ?? null,
+    isEnabled: cache?.configuration?.isEnabled ?? null,
+    ...extra,
+  };
+}
+
+async function syncFromNative(host) {
+  const request = { type: "getConfiguration" };
+  if (typeof host === "string" && host.length > 0 && host.length <= 253) request.host = host;
+
   let response;
   try {
-    response = await api.runtime.sendNativeMessage(NATIVE_APP_ID, { type: "getConfiguration" });
+    response = await api.runtime.sendNativeMessage(NATIVE_APP_ID, request);
   } catch (error) {
-    response = { ok: false, error: "native-unreachable", message: String(error?.message ?? error) };
+    response = { ok: false, error: "native-unreachable" };
   }
 
   const configuration = response?.ok ? Matcher.sanitizeConfiguration(response.configuration) : null;
@@ -34,25 +50,39 @@ async function syncFromNative() {
     if (cache?.syncError !== syncError) {
       await api.storage.local.set({ [STORAGE_KEY]: { ...(cache ?? {}), syncError } });
     }
-    return { ok: false, error: syncError };
+    return summary(cache, {
+      ok: false,
+      error: syncError,
+      message: typeof response?.message === "string" ? response.message : null,
+    });
   }
 
   const changed =
     !cache ||
     cache.syncError ||
     JSON.stringify(cache.configuration) !== JSON.stringify(configuration);
+  const next = { configuration, syncError: null };
   if (changed) {
     // Content Script は storage.onChanged でこの更新を受け取る。
-    await api.storage.local.set({
-      [STORAGE_KEY]: { configuration, syncedAt: Date.now(), syncError: null },
-    });
+    await api.storage.local.set({ [STORAGE_KEY]: next });
   }
-  return { ok: true, revision: configuration.revision };
+  return summary(next, {
+    ok: true,
+    ruleCount: Number.isInteger(response.ruleCount) ? response.ruleCount : configuration.rules.length,
+  });
 }
 
-function sync() {
+// force がなければ、同じサイトからの短い間隔の要求にはキャッシュの内容だけを返す。
+async function sync({ host = "", force = false } = {}) {
+  const now = Date.now();
+  if (!force && now - (lastSyncByHost.get(host) ?? 0) < SYNC_INTERVAL_MS) {
+    return summary(await readCache(), { ok: true, throttled: true });
+  }
+  lastSyncByHost.set(host, now);
+  if (lastSyncByHost.size > 50) lastSyncByHost.clear();
+
   if (!inflightSync) {
-    inflightSync = syncFromNative().finally(() => {
+    inflightSync = syncFromNative(host).finally(() => {
       inflightSync = null;
     });
   }
@@ -71,9 +101,11 @@ async function addRule(message) {
   try {
     response = await api.runtime.sendNativeMessage(NATIVE_APP_ID, rule);
   } catch (error) {
-    return { ok: false, message: "アプリと通信できませんでした。" };
+    return { ok: false, message: "Short Blocker アプリと通信できませんでした。" };
   }
-  await sync();
+  // 追加前に始まっていた同期は古い内容を返し得るので、終わるのを待ってから取り直す。
+  await inflightSync?.catch(() => {});
+  await sync({ force: true });
   if (response?.ok) return { ok: true, applied: response.applied === true };
   return { ok: false, message: typeof response?.message === "string" ? response.message : "追加できませんでした。" };
 }
@@ -87,7 +119,11 @@ async function handleMessage(message, sender) {
 
   switch (message.type) {
     case "sync":
-      return sync();
+      // ホスト名は、タブ内の Content Script から届いたものだけを使う。
+      return sync({
+        host: sender.tab && typeof message.host === "string" ? message.host : "",
+        force: !sender.tab && message.force === true,
+      });
     case "addRule":
       // ルールの追加はポップアップ（タブに属さない拡張ページ）からのみ。
       if (sender.tab) return { ok: false, error: "forbidden" };
@@ -102,6 +138,11 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
-api.runtime.onInstalled.addListener(() => void sync());
-api.runtime.onStartup.addListener(() => void sync());
-void sync();
+api.runtime.onInstalled.addListener(() => void sync({ force: true }));
+api.runtime.onStartup.addListener(() => void sync({ force: true }));
+void sync({ force: true });
+
+// テスト用（Tests/background.test.js）。Safari では module は定義されない。
+if (typeof module === "object" && module.exports) {
+  module.exports = { handleMessage, sync, syncFromNative };
+}

@@ -4,57 +4,74 @@
 
 const api = globalThis.browser ?? globalThis.chrome;
 const Matcher = globalThis.ShortBlockMatcher;
+const Logic = globalThis.ShortBlockLogic;
 
 const $ = (id) => document.getElementById(id);
-
-// /a/b/c → ["/a/b/c", "/a/b", "/a"]。ルート（サイト全体）は誤操作を避けるため候補にしない。
-function pathCandidates(pathname) {
-  const segments = pathname.split("/").filter(Boolean);
-  const candidates = [];
-  for (let length = segments.length; length >= 1; length--) {
-    candidates.push("/" + segments.slice(0, length).join("/"));
-  }
-  return candidates;
-}
-
-// サブドメインを含める場合は、よくある接頭辞を外したホストを登録する。
-function baseHost(hostname) {
-  return hostname.replace(/^(www|m|mobile)\./, "");
-}
 
 async function showSyncStatus() {
   const status = $("sync-status");
   let result;
   try {
-    result = await api.runtime.sendMessage({ type: "sync" });
+    result = await api.runtime.sendMessage({ type: "sync", force: true });
   } catch (_) {
     result = null;
   }
-  status.textContent = result?.ok
-    ? `設定を同期しました（リビジョン ${result.revision}）`
-    : "アプリの設定を取得できませんでした。前回同期した設定で動作します。";
+
+  if (result?.ok) {
+    status.textContent =
+      result.isEnabled === false
+        ? "Short Blocker アプリでブロックを停止中です。ルールを追加しても、再開するまでブロックされません。"
+        : "アプリの最新のルールを読み込みました。";
+    return;
+  }
+  status.classList.add("warning");
+  if (result?.message) {
+    status.textContent = result.message;
+  } else if (result?.hasCache) {
+    status.textContent =
+      "アプリのルールを読み込めませんでした。前回のルールで動作しています。Short Blocker アプリを一度開いてください。";
+  } else {
+    status.textContent =
+      "まだアプリのルールを読み込めていません。Short Blocker アプリを一度開いてから、もう一度お試しください。";
+  }
 }
 
-async function currentTabURL() {
+async function currentTab() {
   try {
     const [tab] = await api.tabs.query({ active: true, currentWindow: true });
-    return tab?.url ?? null;
+    return tab ?? null;
   } catch (_) {
     return null;
   }
 }
 
+// このタブで Content Script が動いているか。対象外のサイトや、サイトの許可が未設定なら応答がない。
+async function contentScriptIsRunning(tab) {
+  if (tab?.id === undefined) return false;
+  try {
+    const reply = await api.tabs.sendMessage(tab.id, { type: "ping" });
+    return reply?.ok === true;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function setUpAddSection() {
-  const parsed = Matcher.parse((await currentTabURL()) ?? "");
-  const candidates = parsed && !parsed.hasNonDefaultPort ? pathCandidates(parsed.path) : [];
+  const tab = await currentTab();
+  const parsed = Matcher.parse(tab?.url ?? "");
+  const candidates = parsed && !parsed.hasNonDefaultPort ? Logic.pathCandidates(parsed.path) : [];
   if (candidates.length === 0) {
     $("unsupported").hidden = false;
     return;
   }
 
+  if (!(await contentScriptIsRunning(tab))) {
+    $("guard-warning").hidden = false;
+  }
+
   const includeSubdomains = $("include-subdomains");
   const hostLabel = $("host");
-  const selectedHost = () => (includeSubdomains.checked ? baseHost(parsed.host) : parsed.host);
+  const selectedHost = () => (includeSubdomains.checked ? Logic.baseHost(parsed.host) : parsed.host);
   const renderHost = () => {
     hostLabel.textContent = selectedHost();
   };
@@ -68,9 +85,10 @@ async function setUpAddSection() {
     input.type = "radio";
     input.name = "path";
     input.value = path;
+    // 最も広い範囲（/shorts など）を既定にする。個別ページだけを選ぶと、ほかのページは止まらない。
     input.checked = index === 0;
     const text = document.createElement("span");
-    text.textContent = path;
+    text.textContent = index === 0 && candidates.length > 1 ? `${path} で始まるすべてのページ` : `${path} とその先のページ`;
     label.append(input, text);
     options.append(label);
   });
@@ -100,7 +118,7 @@ async function setUpAddSection() {
     if (response?.ok) {
       result.textContent = response.applied
         ? "追加しました。"
-        : "追加しました。Safari への反映は、アプリを開くと再試行されます。";
+        : "追加しました。Safari への反映は、Short Blocker アプリを開くと行われます。";
     } else {
       result.className = "result error";
       result.textContent = response?.message ?? "追加できませんでした。";

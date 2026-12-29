@@ -6,12 +6,24 @@ import SafariServices
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {
         let request = context.inputItems.first as? NSExtensionItem
+        // メッセージは JSON として受け渡す（別のタスクへ安全に渡せる値にする。JSON にできない値は不正として扱う）。
         let message = request?.userInfo?[SFExtensionMessageKey]
+        let payload = message.flatMap { JSONSerialization.isValidJSONObject($0) ? try? JSONSerialization.data(withJSONObject: $0) : nil }
+        let reply = Reply(context: context)
 
         Task {
-            let response = await Self.respond(to: message)
+            let response = await Self.respond(to: payload.flatMap { try? JSONSerialization.jsonObject(with: $0) })
+            reply.send((try? JSONSerialization.data(withJSONObject: response)) ?? Data("{\"ok\":false}".utf8))
+        }
+    }
+
+    /// 応答の送り先。NSExtensionContext は Sendable ではないが、応答を 1 回返すためだけに使う。
+    private struct Reply: @unchecked Sendable {
+        let context: NSExtensionContext
+
+        func send(_ json: Data) {
             let item = NSExtensionItem()
-            item.userInfo = [SFExtensionMessageKey: response]
+            item.userInfo = [SFExtensionMessageKey: (try? JSONSerialization.jsonObject(with: json)) ?? ["ok": false]]
             context.completeRequest(returningItems: [item], completionHandler: nil)
         }
     }

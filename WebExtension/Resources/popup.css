@@ -44,9 +44,17 @@ section {
   opacity: 0.75;
 }
 
-.result.error {
+.result.error,
+.status.warning {
   color: #d70015;
   opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .result.error,
+  .status.warning {
+    color: #ff6961;
+  }
 }
 
 .host {
@@ -69,9 +77,10 @@ legend {
 
 label {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  padding: 6px 0;
+  min-height: 44px;
+  padding: 2px 0;
   overflow-wrap: anywhere;
 }
 
@@ -94,7 +103,7 @@ button:disabled {
 
 .note {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: 0.8rem;
   line-height: 1.5;
-  color: #6e6e73;
+  opacity: 0.7;
 }

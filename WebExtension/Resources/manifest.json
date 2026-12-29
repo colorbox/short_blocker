@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ShortBlock SPA ガード",
+  "name": "Short Blocker サイト内ガード",
   "description": "サイト内のリンクから開いたページもブロックします。下のサイト一覧の「許可」は、この機能拡張がそのサイトで動くことへの許可です。ブロックしたいサイトを「許可」にしてください（「拒否」ではブロックできません）。",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "icons": {
     "48": "icon-48.png",
     "96": "icon-96.png",
@@ -24,12 +24,12 @@
         "*://*.facebook.com/*",
         "*://*.reddit.com/*"
       ],
-      "js": ["matcher.js", "adapters/youtube.js", "content.js"],
+      "js": ["matcher.js", "logic.js", "adapters/youtube.js", "content.js"],
       "run_at": "document_start"
     }
   ],
   "action": {
-    "default_title": "ShortBlock",
+    "default_title": "Short Blocker",
     "default_popup": "popup.html"
   },
   "permissions": ["nativeMessaging", "storage", "activeTab"],

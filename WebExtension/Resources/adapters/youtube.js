@@ -16,7 +16,8 @@
     `ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])`,
     `ytd-rich-shelf-renderer[is-shorts]`,
     `ytd-reel-shelf-renderer`,
-    `grid-shelf-view-model:has(${SHORTS_LINK})`,
+    // 棚の中身がすべてショートのときだけ隠す（通常の動画が混ざる棚は残す）。
+    `grid-shelf-view-model:has(${SHORTS_LINK}):not(:has(a[href^="/watch"]))`,
     // デスクトップ: 検索結果・関連動画に混ざる Shorts
     `ytd-video-renderer:has(${SHORTS_LINK})`,
     `ytd-grid-video-renderer:has(${SHORTS_LINK})`,
