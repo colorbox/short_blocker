@@ -17,7 +17,6 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var showsOnboarding = false
-    @State private var incomingDraft: RuleDraft?
 
     var body: some View {
         NavigationStack {
@@ -29,11 +28,6 @@ struct RootView: View {
                 showsOnboarding = false
             }
         }
-        .sheet(item: $incomingDraft) { draft in
-            NavigationStack {
-                RuleEditorView(draft: draft)
-            }
-        }
         .task {
             if !hasCompletedOnboarding { showsOnboarding = true }
         }
@@ -43,19 +37,8 @@ struct RootView: View {
                 Task { await store.refresh() }
             }
         }
-        .onOpenURL(perform: handle)
-    }
-
-    /// `shortblock://add?url=...` で、URL を入力済みの追加画面を開く。
-    private func handle(_ url: URL) {
-        guard url.scheme == "shortblock", url.host() == "add",
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let target = components.queryItems?.first(where: { $0.name == "url" })?.value,
-              case .success(let extracted) = RuleValidator.extract(fromURL: target)
-        else { return }
-        var draft = RuleDraft()
-        draft.host = extracted.host
-        draft.path = extracted.path
-        incomingDraft = draft
+        // `shortblock://` は Web Extension のポップアップからアプリを開くためだけに使う。
+        // リンクの内容でルールを作ることはしない（Web ページから呼び出せるため）。
+        .onOpenURL { _ in }
     }
 }

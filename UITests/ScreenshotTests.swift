@@ -20,22 +20,23 @@ final class ScreenshotTests: XCTestCase {
     func testCaptureScreens() {
         launch()
 
-        XCTAssertTrue(app.staticTexts["/reels"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["基本ブロック"].waitForExistence(timeout: 10))
+        XCTAssertTrue(element(containing: "反映済み").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(containing: "動作を確認済み").waitForExistence(timeout: 10))
         snapshot("01-Home")
 
         app.buttons["ルールを追加"].tap()
         let urlField = app.textFields["https://www.youtube.com/shorts/…"]
         XCTAssertTrue(urlField.waitForExistence(timeout: 5))
         urlField.tap()
-        urlField.typeText("https://x.com/explore")
-        app.buttons["ホストとパスを取り出す"].tap()
-        // 取り出しに使った URL は、判定プレビューの欄にも自動で入る。
+        urlField.typeText("https://www.instagram.com/explore/tags/cats")
+        app.buttons["この URL から入力する"].tap()
+        // どこまでブロックするかの候補が並ぶ。
+        XCTAssertTrue(element(containing: "/explore で始まるすべてのページ").waitForExistence(timeout: 5))
         dismissKeyboard()
         snapshot("03-AddRule")
         app.buttons["キャンセル"].tap()
 
-        openMenuItem("判定プレビュー")
+        openMenuItem("ブロックされるか試す")
         let previewField = app.textFields["https://www.youtube.com/shorts/abc"]
         XCTAssertTrue(previewField.waitForExistence(timeout: 5))
         previewField.tap()
@@ -44,8 +45,8 @@ final class ScreenshotTests: XCTestCase {
         snapshot("04-Preview")
         app.buttons["閉じる"].tap()
 
-        openMenuItem("プリセット")
-        XCTAssertTrue(app.navigationBars["プリセット"].waitForExistence(timeout: 5))
+        openMenuItem("ブロックできるサイト一覧")
+        XCTAssertTrue(app.navigationBars["ブロックできるサイト"].waitForExistence(timeout: 5))
         snapshot("02-Presets")
     }
 
@@ -53,6 +54,10 @@ final class ScreenshotTests: XCTestCase {
         launch(onboardingCompleted: false)
         XCTAssertTrue(app.buttons["完了"].waitForExistence(timeout: 10))
         snapshot("05-Setup")
+    }
+
+    private func element(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
     private func openMenuItem(_ title: String) {

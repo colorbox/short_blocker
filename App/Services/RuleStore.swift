@@ -6,6 +6,8 @@ import Observation
 @Observable
 final class RuleStore {
     enum LoadProblem: Equatable {
+        /// ファイルを読めなかった（一時的な可能性がある）。初期化は勧めない。
+        case unreadable(String)
         case corrupted(String)
         case unsupportedSchema(Int)
     }
@@ -28,7 +30,10 @@ final class RuleStore {
     private(set) var appliedState: AppliedState?
     private(set) var loadProblem: LoadProblem?
     private(set) var contentBlockerEnabled: Bool?
-    private(set) var extensionLastContact: Date?
+    /// Web Extension が動作を確認できたサイトと時刻。
+    private(set) var extensionContact = ExtensionContact()
+    /// 「もう一度反映する」などで起きた直近のエラー。
+    private(set) var lastApplyError: String?
     private(set) var isApplying = false
     /// App Group を使えず、アプリ内だけに保存している場合の警告。
     let storageWarning: String?
@@ -56,9 +61,11 @@ final class RuleStore {
             return RuleStore(pipeline: RulePipeline(storage: storage, reloader: service), stateChecker: service)
         } catch {
             // 署名設定の不備などで共有領域がない場合も、画面の確認はできるようにする。
+            // Content Blocker はこの退避先を読めないので、Safari への反映は必ず失敗として扱う。
+            // 再読み込みが成功しても、Safari が読むのは別の（空か古い）ルールだからである。
             let fallback = URL.applicationSupportDirectory.appendingPathComponent("ShortBlock", isDirectory: true)
             return RuleStore(
-                pipeline: RulePipeline(storage: SharedStorage(baseURL: fallback), reloader: service),
+                pipeline: RulePipeline(storage: SharedStorage(baseURL: fallback), reloader: UnavailableReloader(reason: error.localizedDescription)),
                 stateChecker: service,
                 storageWarning: error.localizedDescription
             )
@@ -82,6 +89,19 @@ final class RuleStore {
         }
     }
 
+    /// 有効なルールがある対応サイトについて、Web Extension の動作を確認できたかどうか。
+    /// 対応サイトのルールがなければ両方とも空。
+    func siteGuardStatus(now: Date = Date()) -> (confirmed: [String], unconfirmed: [String]) {
+        var sites: [String] = []
+        for rule in configuration.rules where rule.isEnabled {
+            if let site = SupportedSites.site(forHost: rule.host), !sites.contains(site) { sites.append(site) }
+        }
+        return (
+            sites.filter { extensionContact.isConfirmed(site: $0, now: now) },
+            sites.filter { !extensionContact.isConfirmed(site: $0, now: now) }
+        )
+    }
+
     private var needsApply: Bool {
         guard loadProblem == nil, configuration.revision > 0, !isApplying else { return false }
         if case .applied = applyStatus { return false }
@@ -99,15 +119,16 @@ final class RuleStore {
         case .missing:
             configuration = .empty
             loadProblem = nil
+        case .unreadable(let reason):
+            loadProblem = .unreadable(reason)
         case .corrupted(let reason):
             loadProblem = .corrupted(reason)
         case .unsupportedSchema(let version):
             loadProblem = .unsupportedSchema(version)
         }
         appliedState = pipeline.loadAppliedState()
-        extensionLastContact = pipeline.storage
-            .readJSON(ExtensionContact.self, from: pipeline.storage.extensionContactURL)?
-            .lastContactAt
+        extensionContact = pipeline.storage
+            .readJSON(ExtensionContact.self, from: pipeline.storage.extensionContactURL) ?? ExtensionContact()
     }
 
     /// アプリが前面に来たときに呼ぶ。未反映の設定があれば再適用する。
@@ -126,7 +147,7 @@ final class RuleStore {
 
     func updateRule(_ rule: BlockingRule) throws {
         try mutate { configuration in
-            guard let index = configuration.rules.firstIndex(where: { $0.id == rule.id }) else { return }
+            guard let index = configuration.rules.firstIndex(where: { $0.id == rule.id }) else { throw PipelineError.ruleNotFound }
             var updated = rule
             updated.createdAt = configuration.rules[index].createdAt
             updated.updatedAt = Date()
@@ -140,7 +161,7 @@ final class RuleStore {
 
     func setRuleEnabled(id: UUID, _ isEnabled: Bool) throws {
         try mutate { configuration in
-            guard let index = configuration.rules.firstIndex(where: { $0.id == id }) else { return }
+            guard let index = configuration.rules.firstIndex(where: { $0.id == id }) else { throw PipelineError.ruleNotFound }
             configuration.rules[index].isEnabled = isEnabled
             configuration.rules[index].updatedAt = Date()
         }
@@ -171,10 +192,13 @@ final class RuleStore {
     }
 
     /// 保存済みの設定をもう一度 Safari に反映する。
+    /// 失敗した場合は `lastApplyError` に理由を残し、画面に表示する。
     func retryApply() {
         do {
             enqueueApply(try pipeline.recompile())
+            lastApplyError = nil
         } catch {
+            lastApplyError = error.localizedDescription
             reload()
         }
     }
@@ -195,7 +219,15 @@ final class RuleStore {
     }
 
     private func mutate(_ change: (inout RuleConfiguration) throws -> Void) throws {
-        let committed = try pipeline.commit(change)
+        let committed: RulePipeline.Committed
+        do {
+            committed = try pipeline.commit(change)
+        } catch {
+            // 保存に失敗したときは、ファイルの実際の内容を画面に反映し直す。
+            reload()
+            throw error
+        }
+        lastApplyError = nil
         configuration = committed.configuration
         loadProblem = nil
         enqueueApply(committed)
@@ -210,10 +242,34 @@ final class RuleStore {
             await previous?.value
             if committed.configuration.revision == configuration.revision {
                 let state = await pipeline.apply(committed)
-                appliedState = pipeline.loadAppliedState() ?? state
+                // 保存できなかった結果（メモリ上にしかない「不明」）を、古いファイルの内容で隠さない。
+                if let saved = pipeline.loadAppliedState(), saved.attemptedRevision > state.attemptedRevision {
+                    appliedState = saved
+                } else {
+                    appliedState = state
+                }
+                // 適用中に Web Extension 側で設定が増えていれば、最新の内容で適用し直す。
+                if case .loaded(let latest) = pipeline.loadConfiguration(), latest.revision > configuration.revision {
+                    configuration = latest
+                    if let newer = try? pipeline.recompile() { enqueueApply(newer) }
+                }
             }
             pendingApplies -= 1
             isApplying = pendingApplies > 0
         }
+    }
+}
+
+/// App Group を使えないときの代役。Safari への反映は常に失敗として報告する。
+private struct UnavailableReloader: ContentBlockerReloading {
+    struct Unavailable: LocalizedError {
+        let reason: String
+        var errorDescription: String? { reason }
+    }
+
+    let reason: String
+
+    func reloadContentBlocker() async throws {
+        throw Unavailable(reason: reason)
     }
 }

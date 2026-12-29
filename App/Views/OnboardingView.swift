@@ -1,59 +1,97 @@
 import SwiftUI
+import UIKit
 
-/// 初期設定の案内（仕様書 9.1）。基本ブロックと追加ブロックを分けて説明する。
+/// 初期設定の案内（仕様書 9.1）。アドレスを直接開いた場合のブロックと、
+/// サイト内リンクのブロックを分けて説明する。
 struct OnboardingView: View {
     @Environment(RuleStore.self) private var store
+    @Environment(\.openURL) private var openURL
     let onFinish: () -> Void
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    Text("ShortBlock は、YouTube ショートなどのショート動画を Safari でブロックします。サイト全体ではなく特定のパス（例: youtube.com の /shorts）だけを止めるので、通常の動画はそのまま見られます。利用には Safari の機能拡張を有効にする必要があります。")
+                    Text("Short Blocker は、YouTube ショートなどのショート動画を Safari でブロックします。サイト全体ではなく特定の場所（例: youtube.com の /shorts）だけを止めるので、通常の動画はそのまま見られます。")
+                    Text("使うには、Safari の機能拡張を 2 つオンにします。")
                 }
 
                 Section {
-                    Step(number: 1, text: "「設定」アプリを開く")
-                    Step(number: 2, text: "「アプリ」>「Safari」>「機能拡張」を開く")
-                    Step(number: 3, text: "「ShortBlock」をオンにする")
+                    Step(number: 1, text: "下のボタンで「設定」アプリを開く")
+                    Step(number: 2, text: "一覧に戻り、「アプリ」>「Safari」>「機能拡張」を開く")
+                    Step(number: 3, text: "「Short Blocker」をオンにする")
+                    settingsButton
                     switch store.contentBlockerEnabled {
                     case true?:
-                        Label("有効になっています", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                        StatusLabel(text: "オンになっています", symbol: "checkmark.circle.fill", tint: .green)
                     case false?:
-                        Label("まだ有効になっていません", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        StatusLabel(text: "まだオンになっていません", symbol: "exclamationmark.triangle.fill", tint: .orange)
                     case nil:
                         EmptyView()
                     }
                 } header: {
-                    Text("基本ブロックを有効にする（必須）")
+                    Text("1. ブロックを有効にする（必須）")
                 } footer: {
-                    Text("アドレスバーへの入力やリンクからの通常のページ移動を遮断します。設定画面の構成は iOS のバージョンによって異なる場合があります。")
+                    Text("アドレスを直接開いた場合や、通常のリンクからの移動をブロックします。設定画面の構成は iOS のバージョンによって異なる場合があります。")
                 }
 
                 Section {
-                    Step(number: 1, text: "同じ「機能拡張」の画面で「ShortBlock SPA ガード」を開き、「機能拡張を許可」をオンにする")
-                    Step(number: 2, text: "その下に並ぶ youtube.com などの対応サイトを、「確認」から「許可」に変える（ShortBlock がそのサイトで動作することへの許可）")
+                    Step(number: 1, text: "同じ「機能拡張」の画面で「Short Blocker サイト内ガード」を開き、「機能拡張を許可」をオンにする")
+                    Step(number: 2, text: "その下に並ぶ youtube.com などを、「確認」から「許可」に変える")
+                    Text("「許可」は、Short Blocker がそのサイトで働けるようにする、という意味です。サイトを見られるようにする設定ではありません。「確認」や「拒否」のままではブロックできません。")
+                        .font(.callout.weight(.semibold))
+                    settingsButton
+                    siteGuardStatus
                 } header: {
-                    Text("サイト内のリンクからの移動もブロックする（YouTube などでは必要）")
+                    Text("2. サイト内リンクのブロックを有効にする（YouTube などで必要）")
                 } footer: {
-                    Text("YouTube のようなサイトは、ページを読み込み直さずに画面を切り替えます。この設定をしないと、YouTube のトップページからショートを開いた場合などはブロックされません。ここでの「許可」は、サイトの閲覧を許可する意味ではなく、ShortBlock がそのサイトで動作することへの許可です。「確認」や「拒否」のままではブロックできません。対応サイトは YouTube、Instagram、Facebook、X、Reddit です。")
+                    Text("YouTube のようなサイトは、ページを読み込み直さずに画面を切り替えます。この設定をしないと、YouTube のトップページからショートを開いた場合などはブロックされません。対応サイトは YouTube、Instagram、Facebook、X、Reddit です。")
                 }
 
                 Section("知っておいてほしいこと") {
                     Label("対象は Safari だけです。YouTube などの公式アプリや他のブラウザには作用しません。", systemImage: "safari")
-                    Label("ページ内遷移への対応はベストエフォートです。ブロック対象の画面が一瞬表示されることがあります。", systemImage: "bolt.horizontal")
+                    Label("サイト内リンクのブロックは完全ではありません。ブロック対象の画面が一瞬表示されることがあります。", systemImage: "bolt.horizontal")
                     Label("自己管理のためのアプリです。機能拡張をオフにすればブロックは解除されます。", systemImage: "person")
-                    Label("設定は端末内だけに保存され、閲覧した URL を記録・送信することはありません。", systemImage: "lock")
+                    Label("ルールは端末内だけに保存され、閲覧した URL を記録・送信することはありません。", systemImage: "lock")
                 }
             }
             .navigationTitle("はじめに")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完了", action: onFinish)
+                    // ブロックがまだ有効でないうちは、設定が済んだと誤解させない。
+                    Button(store.contentBlockerEnabled == true ? "完了" : "あとで設定する", action: onFinish)
                 }
             }
             .task { await store.refresh() }
+            .onChange(of: store.contentBlockerEnabled) { _, enabled in
+                if enabled == true {
+                    AccessibilityNotification.Announcement("Short Blocker がオンになりました").post()
+                }
+            }
+        }
+    }
+
+    private var settingsButton: some View {
+        Button("「設定」を開く", systemImage: "gear") {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        }
+    }
+
+    @ViewBuilder private var siteGuardStatus: some View {
+        let status = store.siteGuardStatus()
+        if !status.unconfirmed.isEmpty {
+            StatusLabel(
+                text: "まだ確認できていません: \(status.unconfirmed.joined(separator: "、"))。手順のあと、Safari でそのサイトを一度開いてください。",
+                symbol: "exclamationmark.triangle.fill",
+                tint: .orange
+            )
+        } else if !status.confirmed.isEmpty {
+            StatusLabel(
+                text: "動作を確認しました: \(status.confirmed.joined(separator: "、"))",
+                symbol: "checkmark.circle.fill",
+                tint: .green
+            )
         }
     }
 }
@@ -71,5 +109,20 @@ private struct Step: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("手順 \(number)、\(text)")
+    }
+}
+
+/// 状態の表示。色は記号にだけ付け、文字は読みやすい通常の色にする。
+struct StatusLabel: View {
+    let text: String
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(tint)
+        }
     }
 }

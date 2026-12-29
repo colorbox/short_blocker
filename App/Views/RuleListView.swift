@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// ホーム画面: 全体スイッチ、適用状態、ホスト別のルール一覧（仕様書 9.2）。
+/// ホーム画面: 全体スイッチ、ブロックの状態、サイト別のルール一覧（仕様書 9.2）。
 struct RuleListView: View {
     @Environment(RuleStore.self) private var store
     @Binding var showsOnboarding: Bool
@@ -9,20 +9,36 @@ struct RuleListView: View {
     @State private var showsPresets = false
     @State private var showsPreview = false
     @State private var errorMessage: String?
+    @State private var pendingDelete: [BlockingRule] = []
+    @State private var confirmsReset = false
+    /// 最初のルールを追加した直後に、次にすることを案内する。
+    @State private var showsFirstRuleHint = false
 
     var body: some View {
         List {
             if let warning = store.storageWarning {
                 Section {
-                    Label(warning + " このままでは Safari にルールが反映されません。", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
+                    ProblemLabel(
+                        text: "アプリの設定に問題があり、Safari にルールを渡せません。アプリを入れ直しても直らない場合は、開発者にお問い合わせください。",
+                        detail: warning
+                    )
                 }
             }
             if let problem = store.loadProblem {
                 loadProblemSection(problem)
             }
 
-            StatusSection(attempt: attempt)
+            StatusSection(attempt: attempt, showsOnboarding: $showsOnboarding)
+
+            if showsFirstRuleHint {
+                Section {
+                    StatusLabel(
+                        text: "追加しました。Safari で youtube.com/shorts を開いて、ブロックされるか確かめてください。",
+                        symbol: "checkmark.circle.fill",
+                        tint: .green
+                    )
+                }
+            }
 
             if store.configuration.rules.isEmpty {
                 emptySection
@@ -30,26 +46,26 @@ struct RuleListView: View {
                 ForEach(groupedRules, id: \.host) { group in
                     Section(group.host) {
                         ForEach(group.rules) { rule in
-                            RuleRow(rule: rule, globallyEnabled: store.configuration.isEnabled) { isEnabled in
+                            RuleRow(rule: rule) { isEnabled in
                                 attempt { try store.setRuleEnabled(id: rule.id, isEnabled) }
                             } onEdit: {
                                 editorDraft = RuleDraft(editing: rule)
                             }
                         }
                         .onDelete { offsets in
-                            let ids = Set(offsets.map { group.rules[$0].id })
-                            attempt { try store.deleteRules(ids: ids) }
+                            // スワイプだけで消えてしまわないよう、確認を挟む。
+                            pendingDelete = offsets.map { group.rules[$0] }
                         }
                     }
                 }
             }
         }
-        .navigationTitle("ShortBlock")
+        .navigationTitle("Short Blocker")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Menu {
-                    Button("判定プレビュー", systemImage: "magnifyingglass") { showsPreview = true }
-                    Button("プリセット", systemImage: "square.stack") { showsPresets = true }
+                    Button("ブロックされるか試す", systemImage: "magnifyingglass") { showsPreview = true }
+                    Button("ブロックできるサイト一覧", systemImage: "square.stack") { showsPresets = true }
                     Button("設定ガイド", systemImage: "questionmark.circle") { showsOnboarding = true }
                 } label: {
                     Label("メニュー", systemImage: "ellipsis.circle")
@@ -74,6 +90,22 @@ struct RuleListView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+        .confirmationDialog(deleteTitle, isPresented: deleteBinding, titleVisibility: .visible) {
+            Button("削除", role: .destructive) {
+                let ids = Set(pendingDelete.map(\.id))
+                pendingDelete = []
+                attempt { try store.deleteRules(ids: ids) }
+            }
+            Button("キャンセル", role: .cancel) { pendingDelete = [] }
+        }
+        .confirmationDialog(
+            "保存したルールをすべて消して、最初からやり直します。元に戻せません。",
+            isPresented: $confirmsReset,
+            titleVisibility: .visible
+        ) {
+            Button("初期化する", role: .destructive) { attempt { try store.resetConfiguration() } }
+            Button("キャンセル", role: .cancel) {}
+        }
         .refreshable { await store.refresh() }
     }
 
@@ -88,13 +120,16 @@ struct RuleListView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("ルールはまだありません")
                     .font(.headline)
-                Text("YouTube ショートなどのショート動画を Safari でブロックします。サイト全体ではなく、/shorts のような特定のパスだけを止めます。")
+                Text("YouTube ショートなどのショート動画を Safari でブロックします。サイト全体ではなく、/shorts のような特定の場所だけを止めます。")
                     .foregroundStyle(.secondary)
                 Button("YouTube ショートをブロック") {
-                    attempt { try store.addPreset(.youtubeShorts) }
+                    attempt {
+                        try store.addPreset(.youtubeShorts)
+                        showsFirstRuleHint = true
+                    }
                 }
                 .buttonStyle(.borderedProminent)
-                Button("ほかのプリセットを見る") { showsPresets = true }
+                Button("ほかのサイトを見る") { showsPresets = true }
                     .buttonStyle(.bordered)
                 Button("URL からルールを追加") { editorDraft = RuleDraft() }
                     .buttonStyle(.bordered)
@@ -107,17 +142,34 @@ struct RuleListView: View {
     private func loadProblemSection(_ problem: RuleStore.LoadProblem) -> some View {
         Section {
             switch problem {
+            case .unreadable(let reason):
+                ProblemLabel(
+                    text: "保存したルールを読み込めませんでした。Safari では前回のルールが引き続き使われます。画面を下に引いて、もう一度読み込んでください。",
+                    detail: reason
+                )
             case .corrupted(let reason):
-                Label("保存済みの設定を読み込めません（\(reason)）。Safari では、最後に反映できたルールが引き続き使われます。", systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
-                Button("設定を初期化してやり直す", role: .destructive) {
-                    attempt { try store.resetConfiguration() }
-                }
+                ProblemLabel(
+                    text: "保存したルールが壊れていて読み込めません。Safari では前回のルールが引き続き使われます。直らない場合は、下のボタンで初期化してください。",
+                    detail: reason
+                )
+                Button("ルールを初期化してやり直す", role: .destructive) { confirmsReset = true }
             case .unsupportedSchema(let version):
-                Label("この設定は新しいバージョンのアプリで作成されています（形式 v\(version)）。アプリを更新してください。", systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                ProblemLabel(
+                    text: "このルールは新しいバージョンのアプリで作成されています。App Store でアプリを更新してください。",
+                    detail: "形式 v\(version)"
+                )
             }
         }
+    }
+
+    private var deleteTitle: String {
+        pendingDelete.count == 1
+            ? "「\(pendingDelete[0].displayName)」を削除しますか？"
+            : "\(pendingDelete.count) 件のルールを削除しますか？"
+    }
+
+    private var deleteBinding: Binding<Bool> {
+        Binding(get: { !pendingDelete.isEmpty }, set: { if !$0 { pendingDelete = [] } })
     }
 
     private var errorBinding: Binding<Bool> {
@@ -133,82 +185,116 @@ struct RuleListView: View {
     }
 }
 
+/// 問題の説明と、問い合わせ時に役立つ詳細（小さく添える）。
+private struct ProblemLabel: View {
+    let text: String
+    let detail: String
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(text)
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
+        }
+    }
+}
+
 private struct RuleRow: View {
     let rule: BlockingRule
-    let globallyEnabled: Bool
     let onToggle: (Bool) -> Void
     let onEdit: () -> Void
 
     var body: some View {
         HStack {
             Button(action: onEdit) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(rule.path)
-                        .font(.body.monospaced())
-                        .foregroundStyle(.primary)
-                    Text(detail)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(rule.displayName)
+                            .foregroundStyle(.primary)
+                        Text(detail)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("\(rule.displayName)、\(rule.host) の \(rule.path)")
             .accessibilityHint("ルールを編集")
 
-            Toggle(rule.displayName, isOn: Binding(get: { rule.isEnabled }, set: onToggle))
+            Toggle("\(rule.displayName) を有効にする", isOn: Binding(get: { rule.isEnabled }, set: { onToggle($0) }))
                 .labelsHidden()
         }
-        .opacity(globallyEnabled ? 1 : 0.5)
     }
 
     private var detail: String {
-        var parts: [String] = []
-        if !rule.name.isEmpty { parts.append(rule.name) }
-        parts.append(rule.match == .subtree ? "このパス以下" : "完全一致")
-        parts.append(rule.includeSubdomains ? "サブドメインを含む" : "このホストのみ")
-        return parts.joined(separator: " ・ ")
+        var text = rule.host + rule.path
+        text += rule.match == .subtree ? " で始まるページ" : " のみ"
+        if !rule.includeSubdomains { text += "（www. などは対象外）" }
+        return text
     }
 }
 
-/// 全体スイッチと、基本ブロック・追加ブロック・適用状態の表示（仕様書 FR-05 / FR-07）。
+/// 全体スイッチと、ブロックが実際に働いているかどうかの表示（仕様書 FR-05 / FR-07）。
 private struct StatusSection: View {
     @Environment(RuleStore.self) private var store
     let attempt: (() throws -> Void) -> Void
+    @Binding var showsOnboarding: Bool
 
     var body: some View {
-        Section {
-            Toggle("ブロックを有効にする", isOn: Binding(
+        Section("ブロックの状態") {
+            Toggle("ブロックする", isOn: Binding(
                 get: { store.configuration.isEnabled },
                 set: { value in attempt { try store.setGlobalEnabled(value) } }
             ))
             .disabled(store.loadProblem != nil)
 
-            contentBlockerRow
-            applyRow
-            webExtensionRow
-        } header: {
-            Text("状態")
-        } footer: {
-            if !store.configuration.isEnabled {
-                Text("一括停止中です。ルールは保持されますが、どの URL もブロックされません。")
+            if store.configuration.isEnabled {
+                contentBlockerRow
+                applyRow
+                siteGuardRow
+                if needsSetup {
+                    Button("設定ガイドを開く", systemImage: "questionmark.circle") { showsOnboarding = true }
+                }
+            } else {
+                // 停止中に「オン」「反映済み」の緑の表示が並ぶと、ブロックされていると誤解する。
+                StatusRow(
+                    title: "ブロックを停止中です",
+                    detail: "ルールは残っていますが、どのページもブロックされません。",
+                    symbol: "pause.circle.fill",
+                    tint: .orange
+                )
             }
         }
+    }
+
+    private var needsSetup: Bool {
+        store.contentBlockerEnabled == false || !store.siteGuardStatus().unconfirmed.isEmpty
     }
 
     @ViewBuilder private var contentBlockerRow: some View {
         switch store.contentBlockerEnabled {
         case true?:
-            StatusRow(title: "基本ブロック", detail: "コンテンツブロッカーは有効です。", symbol: "checkmark.circle.fill", tint: .green)
+            StatusRow(title: "ブロックの機能拡張", detail: "Safari の機能拡張「Short Blocker」はオンになっています。", symbol: "checkmark.circle.fill", tint: .green)
         case false?:
             StatusRow(
-                title: "基本ブロック",
-                detail: "コンテンツブロッカーが無効です。「設定」>「アプリ」>「Safari」>「機能拡張」で「ShortBlock」をオンにしてください。",
+                title: "ブロックの機能拡張",
+                detail: "Safari の機能拡張「Short Blocker」がオフです。このままではブロックされません。",
                 symbol: "exclamationmark.triangle.fill",
                 tint: .orange
             )
         case nil:
-            StatusRow(title: "基本ブロック", detail: "コンテンツブロッカーの状態を確認できません。", symbol: "questionmark.circle.fill", tint: .secondary)
+            StatusRow(title: "ブロックの機能拡張", detail: "機能拡張「Short Blocker」の状態を確認できません。画面を下に引いて更新してください。", symbol: "questionmark.circle.fill", tint: .secondary)
         }
     }
 
@@ -218,24 +304,24 @@ private struct StatusSection: View {
             EmptyView()
         case .applying:
             StatusRow(title: "ルールの反映", detail: "Safari に反映しています…", symbol: "arrow.triangle.2.circlepath", tint: .secondary)
-        case .applied(let revision):
+        case .applied:
             if store.contentBlockerEnabled == false {
                 StatusRow(
                     title: "ルールの反映",
-                    detail: "ルールは保存されていますが、コンテンツブロッカーが無効のためブロックされません。",
+                    detail: "ルールは保存されていますが、機能拡張「Short Blocker」がオフのためブロックされません。",
                     symbol: "exclamationmark.triangle.fill",
                     tint: .orange
                 )
             } else {
-                StatusRow(title: "ルールの反映", detail: "最新の設定を Safari に渡しました（リビジョン \(revision)）。", symbol: "checkmark.circle.fill", tint: .green)
+                StatusRow(title: "ルールの反映", detail: "ルールは Safari に反映済みです。", symbol: "checkmark.circle.fill", tint: .green)
             }
         case .pending:
-            StatusRow(title: "ルールの反映", detail: "最新の設定はまだ Safari に反映されていません。", symbol: "clock.fill", tint: .orange)
+            StatusRow(title: "ルールの反映", detail: "まだ Safari に反映されていません。", symbol: "clock.fill", tint: .orange)
             retryButton
         case .failed(let message):
             StatusRow(
                 title: "ルールの反映",
-                detail: "反映に失敗しました。Safari では直前に反映できたルールが使われています。" + (message.map { "\n\($0)" } ?? ""),
+                detail: "反映に失敗しました。Safari では、前回反映できたルールが使われています。" + (message.map { "\n\($0)" } ?? ""),
                 symbol: "xmark.octagon.fill",
                 tint: .red
             )
@@ -243,11 +329,14 @@ private struct StatusSection: View {
         case .unknown(let message):
             StatusRow(
                 title: "ルールの反映",
-                detail: "適用状態が不明です。Safari がどのルールを使っているか確認できません。" + (message.map { "\n\($0)" } ?? ""),
+                detail: "Safari に反映できたか確認できません。「もう一度反映する」を押してください。" + (message.map { "\n\($0)" } ?? ""),
                 symbol: "questionmark.circle.fill",
                 tint: .red
             )
             retryButton
+        }
+        if let error = store.lastApplyError {
+            StatusRow(title: "反映をやり直せませんでした", detail: error, symbol: "xmark.octagon.fill", tint: .red)
         }
     }
 
@@ -255,23 +344,24 @@ private struct StatusSection: View {
         Button("もう一度反映する") { store.retryApply() }
     }
 
-    private var webExtensionRow: some View {
-        Group {
-            if let date = store.extensionLastContact {
-                StatusRow(
-                    title: "ページ内遷移への対応",
-                    detail: "Web 機能拡張「ShortBlock SPA ガード」から \(date.formatted(.relative(presentation: .named))) に応答がありました。現在も有効かどうかは Safari の設定で確認してください。",
-                    symbol: "checkmark.circle",
-                    tint: .green
-                )
-            } else {
-                StatusRow(
-                    title: "ページ内遷移への対応",
-                    detail: "未確認です。このままでは、YouTube のトップページからショートを開くような、サイト内のリンクからの移動はブロックされません。Safari の機能拡張で「ShortBlock SPA ガード」をオンにし、youtube.com などを「許可」にしてください。この「許可」は、ShortBlock がそのサイトで動作することへの許可です（メニューの「設定ガイド」参照）。",
-                    symbol: "exclamationmark.triangle.fill",
-                    tint: .orange
-                )
-            }
+    /// サイト内リンクのブロック（Web Extension）が、ルールのある対応サイトで動いているか。
+    /// 「サイトを開いたときに機能拡張から通信があったか」でしか確かめられない。
+    @ViewBuilder private var siteGuardRow: some View {
+        let status = store.siteGuardStatus()
+        if !status.unconfirmed.isEmpty {
+            StatusRow(
+                title: "サイト内リンクのブロック",
+                detail: "未確認: \(status.unconfirmed.joined(separator: "、"))\nこのままでは、YouTube のトップページからショートを開くような、サイト内のリンクからの移動はブロックされません。Safari の機能拡張で「Short Blocker サイト内ガード」をオンにし、このサイトを「許可」にしてから、Safari で一度開いてください。「許可」は、Short Blocker がそのサイトで働けるようにする設定です。",
+                symbol: "exclamationmark.triangle.fill",
+                tint: .orange
+            )
+        } else if !status.confirmed.isEmpty {
+            StatusRow(
+                title: "サイト内リンクのブロック",
+                detail: "動作を確認済み: \(status.confirmed.joined(separator: "、"))",
+                symbol: "checkmark.circle.fill",
+                tint: .green
+            )
         }
     }
 }

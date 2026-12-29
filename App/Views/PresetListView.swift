@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// プリセットの説明と登録（仕様書 9.4）。登録したルールは通常のルールとして編集できる。
+/// ワンタップで追加できるサイトの説明と登録（仕様書 9.4）。登録したルールは通常のルールとして編集できる。
 struct PresetListView: View {
     @Environment(RuleStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -13,7 +13,7 @@ struct PresetListView: View {
                     Text(preset.summary)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("ブロックされる URL")
+                        Text("ブロックされるページ")
                             .font(.footnote.weight(.semibold))
                         ForEach(preset.blockedDescription, id: \.self) { line in
                             Text("・" + line).font(.footnote)
@@ -34,17 +34,19 @@ struct PresetListView: View {
                         Label("追加済み", systemImage: "checkmark")
                             .foregroundStyle(.secondary)
                     } else {
-                        Button("このプリセットを追加") {
+                        Button("「\(preset.title)」をブロックする") {
                             attempt { try store.addPreset(preset) }
                         }
                     }
 
-                    if let adapterID = preset.adapterID, let description = preset.adapterDescription {
+                    // ルールを追加していないサイトで入口だけ隠しても意味がないので、追加後にだけ出す。
+                    if preset.isFullyAdded(in: store.configuration.rules),
+                       let adapterID = preset.adapterID, let description = preset.adapterDescription {
                         Toggle(isOn: Binding(
                             get: { store.configuration.enabledAdapters.contains(adapterID) },
                             set: { value in attempt { try store.setAdapterEnabled(adapterID, value) } }
                         )) {
-                            Text("誘導 UI を非表示")
+                            Text("ショートへの入口を隠す")
                             Text(description)
                         }
                     }
@@ -55,7 +57,7 @@ struct PresetListView: View {
                 Section { ErrorText(errorMessage) }
             }
         }
-        .navigationTitle("プリセット")
+        .navigationTitle("ブロックできるサイト")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {

@@ -10,6 +10,7 @@ struct RuleDraft: Identifiable, Equatable {
     var path = ""
     var includeSubdomains = true
     var match: PathMatch = .subtree
+    var caseInsensitivePath = false
     var isEnabled = true
 
     init() {}
@@ -21,6 +22,7 @@ struct RuleDraft: Identifiable, Equatable {
         path = rule.path
         includeSubdomains = rule.includeSubdomains
         match = rule.match
+        caseInsensitivePath = rule.caseInsensitivePath
         isEnabled = rule.isEnabled
     }
 
@@ -34,6 +36,7 @@ struct RuleDraft: Identifiable, Equatable {
         rule.path = path
         rule.includeSubdomains = includeSubdomains
         rule.match = match
+        rule.caseInsensitivePath = caseInsensitivePath
         rule.isEnabled = isEnabled
         rule.updatedAt = now
         do {
@@ -55,5 +58,16 @@ struct RuleDraft: Identifiable, Equatable {
         }
         guard !isEmpty, case .failure(let error) = build() else { return nil }
         return error.issues.first { $0.field == field }?.message
+    }
+
+    /// URL から取り出したパスの、ブロック範囲の候補。広い範囲を先に並べる。
+    /// `/shorts/abc123` → `["/shorts", "/shorts/abc123"]`。個別のページだけを登録してしまうのを防ぐ。
+    static func pathCandidates(for path: String) -> [String] {
+        let segments = path.split(separator: "/", omittingEmptySubsequences: true)
+        guard !segments.isEmpty else { return [path] }
+        var candidates = (1...segments.count).map { "/" + segments.prefix($0).joined(separator: "/") }
+        // 末尾スラッシュなどで元のパスが候補と一致しない場合も、選べるようにしておく。
+        if !candidates.contains(path) { candidates.append(path) }
+        return candidates
     }
 }

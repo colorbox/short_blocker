@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 任意の URL が現在の設定で遮断されるかを確認する（仕様書 FR-06）。
+/// 任意の URL が現在のルールでブロックされるかを確認する（仕様書 FR-06）。
 struct URLPreviewView: View {
     @Environment(RuleStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -12,13 +12,13 @@ struct URLPreviewView: View {
                 TextField("https://www.youtube.com/shorts/abc", text: $urlText)
                     .urlInputStyle()
             } header: {
-                Text("判定したい URL")
+                Text("試したい URL")
             }
 
             Section {
                 let trimmed = urlText.trimmingCharacters(in: .whitespaces)
                 if trimmed.isEmpty {
-                    Text("URL を入力すると、一致するルールと遮断の可否を表示します。")
+                    Text("URL を入力すると、ブロックされるかどうかと、当てはまるルールを表示します。")
                         .foregroundStyle(.secondary)
                 } else {
                     VerdictView(result: RuleMatcher.evaluate(trimmed, configuration: store.configuration))
@@ -28,13 +28,13 @@ struct URLPreviewView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if !store.configuration.isEnabled {
-                        Text("一括停止中のため、すべての URL が ALLOW になります。")
+                        Text("ブロックを停止中のため、すべて「ブロックされません」になります。")
                     }
-                    Text("これは保存済みの設定による論理判定です。Safari での実際の遮断は、コンテンツブロッカーが有効で、ルールが反映済みの場合に行われます。")
+                    Text("保存済みのルールに当てはまるかどうかの判定です。実際に Safari でブロックするには、機能拡張の設定が済んでいる必要があります。")
                 }
             }
         }
-        .navigationTitle("判定プレビュー")
+        .navigationTitle("ブロックされるか試す")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
