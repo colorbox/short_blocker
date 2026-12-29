@@ -3,8 +3,10 @@ devices([
   "iPhone 17 Pro Max",
   "iPad Pro 13-inch (M5)"
 ])
-ios_version("26.5")
+ios_version(ENV.fetch("SB_SCREENSHOT_IOS_VERSION", "26.5"))
 languages(["ja"])
+# シミュレータ自体を日本語・日本の地域にする（日付などが英語で写らないようにする）。
+localize_simulator(true)
 
 project("ShortBlock.xcodeproj")
 scheme("ShortBlockScreenshots")

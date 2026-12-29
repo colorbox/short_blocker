@@ -1,1 +1,1 @@
-YouTube は使うけれど、ショートは開きたくない。ShortBlock は、サイトの中の特定のパスだけを Safari でブロックします。
+YouTube は使うけれど、ショートは開きたくない。Short Blocker は、サイトの中の特定のパスだけを Safari でブロックします。

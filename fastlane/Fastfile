@@ -32,24 +32,46 @@ def marketing_version
     UI.user_error!("project.yml から MARKETING_VERSION を読み取れません。")
 end
 
+# project.yml から Xcode プロジェクトを作り直す。ビルドやテストをするレーンだけが呼ぶ
+# （メタデータの送信などは XcodeGen がなくても実行できる）。
+def generate_project
+  Dir.chdir(ROOT) { sh("xcodegen", "generate", log: false) }
+end
+
+# 審査担当者からの連絡先。fastlane/.env に設定したものだけを送る（リポジトリには書かない）。
+# 審査メモは fastlane/metadata/review_information/notes.txt から読み込まれる。
+def review_information
+  {
+    first_name: ENV["REVIEW_FIRST_NAME"],
+    last_name: ENV["REVIEW_LAST_NAME"],
+    phone_number: ENV["REVIEW_PHONE"],
+    email_address: ENV["REVIEW_EMAIL"]
+  }.reject { |_, value| value.to_s.strip.empty? }
+end
+
+SUBMISSION_INFORMATION = {
+  add_id_info_uses_idfa: false,
+  export_compliance_uses_encryption: false,
+  content_rights_contains_third_party_content: false
+}.freeze
+
 platform :ios do
-  before_all do
-    Dir.chdir(ROOT) { sh("xcodegen", "generate", log: false) }
-  end
 
   desc "ユニットテスト（Swift と JavaScript）を実行する"
   lane :test do
-    Dir.chdir(ROOT) { sh("node", "--test", "Tests/matcher.test.js") }
+    generate_project
+    Dir.chdir(ROOT) { sh("node --test Tests/*.test.js") }
     run_tests(
       project: PROJECT,
       scheme: SCHEME,
-      device: "iPhone 17 Pro",
+      device: ENV.fetch("SB_TEST_DEVICE", "iPhone 17 Pro"),
       output_directory: "fastlane/test_output"
     )
   end
 
   desc "App Store 用スクリーンショットを撮る（fastlane/screenshots に出力）"
   lane :screenshots do
+    generate_project
     capture_screenshots
     Dir.chdir(ROOT) { sh("scripts/frame-screenshots.sh") }
   end
@@ -64,7 +86,7 @@ platform :ios do
     group = "group.#{prefix}"
 
     produce(
-      username: apple_id, team_id: team, app_identifier: prefix, app_name: "ShortBlock",
+      username: apple_id, team_id: team, app_identifier: prefix, app_name: "Short Blocker",
       language: "Japanese", app_version: marketing_version, sku: prefix,
       enable_services: { app_group: "on" }
     )
@@ -84,6 +106,7 @@ platform :ios do
 
   desc "App Store 提出用の ipa を作る（自動署名。API キーが必要）"
   lane :build do |options|
+    generate_project
     team = required_env("DEVELOPMENT_TEAM")
     key_auth = [
       "-allowProvisioningUpdates",
@@ -127,11 +150,32 @@ platform :ios do
       overwrite_screenshots: true,
       force: true,
       precheck_include_in_app_purchases: false,
+      app_review_information: review_information,
       submit_for_review: false
     )
   end
 
-  desc "ビルドとメタデータを送る。審査への提出は submit:true を付けたときだけ行う"
+  desc "TestFlight で確認済みのビルドを審査に提出する（build_number:<番号> が必要。ビルドし直さない）"
+  # 例: bundle exec fastlane ios submit build_number:3
+  lane :submit do |options|
+    build_number = options[:build_number] || UI.user_error!("build_number:<TestFlight で確認したビルド番号> を指定してください。")
+    upload_to_app_store(
+      api_key: asc_api_key,
+      app_version: marketing_version,
+      build_number: build_number.to_s,
+      skip_binary_upload: true,
+      overwrite_screenshots: true,
+      force: true,
+      precheck_include_in_app_purchases: false,
+      app_review_information: review_information,
+      submit_for_review: true,
+      automatic_release: false,
+      submission_information: SUBMISSION_INFORMATION
+    )
+  end
+
+  desc "新しくビルドしてメタデータと一緒に送る。審査への提出は submit:true を付けたときだけ行う"
+  # 実機で確認したビルドをそのまま提出したい場合は、beta のあとで submit を使う。
   lane :release do |options|
     test
     build
@@ -141,12 +185,10 @@ platform :ios do
       overwrite_screenshots: true,
       force: true,
       precheck_include_in_app_purchases: false,
+      app_review_information: review_information,
       submit_for_review: options[:submit] == true,
       automatic_release: false,
-      submission_information: {
-        add_id_info_uses_idfa: false,
-        export_compliance_uses_encryption: false
-      }
+      submission_information: SUBMISSION_INFORMATION
     )
   end
 end

@@ -4,6 +4,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+command -v rsvg-convert >/dev/null 2>&1 || { echo "rsvg-convert が見つかりません。brew install librsvg で入れてください。" >&2; exit 1; }
+
 template=Design/icon.svg.template
 appicon=App/Assets.xcassets/AppIcon.appiconset
 extension=WebExtension/Resources

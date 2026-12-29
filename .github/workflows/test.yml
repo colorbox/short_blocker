@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # 判定ロジック、拡張機能のスクリプト、設定値の食い違い（バージョン・対応サイトなど）を確認する。
+      - run: node --test Tests/*.test.js
+      - run: |
+          for file in WebExtension/Resources/*.js WebExtension/Resources/adapters/*.js; do
+            node --check "$file"
+          done
+
+  swift:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      # project.yml を変えたのに Xcode プロジェクトを作り直していない、という食い違いを検出する。
+      - run: xcodegen generate && git diff --exit-code -- ShortBlock.xcodeproj
+      - name: Unit tests
+        run: |
+          xcodebuild test \
+            -project ShortBlock.xcodeproj -scheme ShortBlock \
+            -destination "platform=iOS Simulator,name=${SIMULATOR:-iPhone 16}" \
+            CODE_SIGNING_ALLOWED=NO

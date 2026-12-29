@@ -1,9 +1,18 @@
-ShortBlock は Safari Content Blocker と Safari Web Extension を使い、YouTube ショートなど、ユーザーが指定した URL パス（例: youtube.com の /shorts 以下）だけを Safari でブロックするアプリです。ログインは不要です。
+Short Blocker blocks specific URL paths in Safari (for example, only youtube.com/shorts) by using a Safari Content Blocker and a Safari Web Extension. No account or login is required, and the app makes no network requests.
 
-確認手順:
-1. アプリを開き、「YouTube ショートをブロック」をタップしてルールを追加します。
-2. 「設定」>「アプリ」>「Safari」>「機能拡張」で「ShortBlock」をオンにします。
-3. Safari で https://www.youtube.com/shorts を開くと、ページが読み込まれません。https://www.youtube.com/ は通常どおり開けます。
-4. 同じ画面で「ShortBlock SPA ガード」をオンにし、youtube.com を「許可」にすると、YouTube 内でページを読み込み直さずに Shorts へ移動した場合も元のページへ戻ります。
+HOW TO TEST
+1. Launch the app. An introduction sheet ("はじめに") explains the setup. Tap the button at the top right ("あとで設定する") to close it.
+2. Tap "YouTube ショートをブロック". A rule for youtube.com/shorts is added.
+3. Open Settings > Apps > Safari > Extensions and turn on "Short Blocker" (the content blocker).
+4. In Safari, open https://www.youtube.com/shorts . The page does not load. https://www.youtube.com/ loads normally.
+5. (Optional) In the same Extensions screen, open "Short Blocker サイト内ガード" (the web extension), turn on "Allow Extension", and set youtube.com to "Allow". Then, on https://m.youtube.com/ , tapping the Shorts tab returns you to the previous page instead of showing Shorts. YouTube changes screens without loading a new page, which a content blocker alone cannot stop; that is the only purpose of the web extension.
+6. Back in the app, the section "ブロックの状態" shows whether each extension is working. Rules can be edited, turned off, or deleted at any time, and "ブロックする" at the top stops all blocking.
 
-Web 機能拡張がアクセスを求めるサイトは youtube.com、instagram.com、facebook.com、x.com、twitter.com、reddit.com のみです。ページの URL は端末内でルールと照合するだけで、外部には送信しません。アプリと機能拡張はネットワーク通信を行いません。
+WHY THE WEB EXTENSION REQUESTS WEBSITE ACCESS
+The web extension runs only on youtube.com, instagram.com, facebook.com, x.com, twitter.com and reddit.com. On those sites it compares the address of the current page with the user's rules, on the device. It does not read page content, and it does not store or transmit browsing history. The only thing it records is, per supported site, the time (at most once per hour) at which it last ran, so that the app can show the user whether the extension is working.
+
+OTHER NOTES
+- The app is a self-control tool. It is not a parental control app and does not use Screen Time, VPN, or MDM.
+- It affects Safari only, not other apps.
+- Short Blocker is an independent app. It is not affiliated with, sponsored by, or endorsed by YouTube, Google, Meta, TikTok, X, or Reddit. Their names are used only to describe which website addresses the user can choose to block. The app does not modify, download, or redistribute any content from those services.
+- The UI is in Japanese only.
