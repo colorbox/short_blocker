@@ -1,0 +1,36 @@
+#if DEBUG
+import Foundation
+
+/// App Store 用スクリーンショットの撮影時だけ使う構成（`-SBScreenshots` 付きで起動したとき）。
+/// 実際の共有領域や Safari には触れず、見本のルールと「すべて有効」の状態を表示する。
+enum ScreenshotMode {
+    static var isActive: Bool {
+        ProcessInfo.processInfo.arguments.contains("-SBScreenshots")
+    }
+
+    @MainActor
+    static func makeStore() -> RuleStore {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ShortBlockScreenshots-\(UUID().uuidString)", isDirectory: true)
+        let storage = SharedStorage(baseURL: directory)
+        let safari = AlwaysEnabledSafari()
+        let pipeline = RulePipeline(storage: storage, reloader: safari)
+        _ = try? pipeline.commit { configuration in
+            for preset in [Preset.youtubeShorts, .instagramReels] {
+                configuration.rules.append(contentsOf: preset.rulesToAdd(to: configuration.rules))
+            }
+            configuration.enabledAdapters = ["youtube"]
+        }
+        try? storage.writeJSON(
+            ExtensionContact(lastContactAt: Date().addingTimeInterval(-180)),
+            to: storage.extensionContactURL
+        )
+        return RuleStore(pipeline: pipeline, stateChecker: safari)
+    }
+
+    private struct AlwaysEnabledSafari: ContentBlockerReloading, ContentBlockerStateChecking {
+        func reloadContentBlocker() async throws {}
+        func contentBlockerIsEnabled() async -> Bool? { true }
+    }
+}
+#endif

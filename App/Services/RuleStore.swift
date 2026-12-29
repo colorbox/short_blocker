@@ -47,13 +47,16 @@ final class RuleStore {
 
     /// 実際の App Group と Safari を使う構成。
     static func live() -> RuleStore {
+        #if DEBUG
+        if ScreenshotMode.isActive { return ScreenshotMode.makeStore() }
+        #endif
         let service = SafariContentBlockerReloader()
         do {
             let storage = try SharedStorage.appGroup()
             return RuleStore(pipeline: RulePipeline(storage: storage, reloader: service), stateChecker: service)
         } catch {
             // 署名設定の不備などで共有領域がない場合も、画面の確認はできるようにする。
-            let fallback = URL.applicationSupportDirectory.appendingPathComponent("PathBlock", isDirectory: true)
+            let fallback = URL.applicationSupportDirectory.appendingPathComponent("ShortBlock", isDirectory: true)
             return RuleStore(
                 pipeline: RulePipeline(storage: SharedStorage(baseURL: fallback), reloader: service),
                 stateChecker: service,
