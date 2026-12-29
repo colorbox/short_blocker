@@ -1,5 +1,6 @@
 name: ShortBlock
 options:
+  minimumXcodeGenVersion: "2.46.0"
   deploymentTarget:
     iOS: "18.0"
   developmentLanguage: ja
@@ -13,7 +14,8 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
     CODE_SIGN_STYLE: Automatic
@@ -31,7 +33,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: ShortBlock
+        CFBundleDisplayName: Short Blocker
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -71,7 +73,7 @@ targets:
     info:
       path: ContentBlocker/Info.plist
       properties:
-        CFBundleDisplayName: ShortBlock ブロッカー
+        CFBundleDisplayName: Short Blocker
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SBAppGroupIdentifier: $(SB_APP_GROUP)
@@ -107,7 +109,7 @@ targets:
     info:
       path: WebExtension/Info.plist
       properties:
-        CFBundleDisplayName: ShortBlock SPA ガード
+        CFBundleDisplayName: Short Blocker サイト内ガード
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SBAppGroupIdentifier: $(SB_APP_GROUP)
@@ -137,6 +139,7 @@ targets:
         buildPhase: resources
       - path: Shared
       - path: App/Services
+      - path: App/Models
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(SB_BUNDLE_PREFIX).Tests

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- ShortBlock のアイコン。分かれ道の片方だけを塞ぐ = 特定のパスだけをブロックする。
+  <!-- Short Blocker のアイコン。分かれ道の片方だけを塞ぐ = 特定のパスだけをブロックする。
        @@名@@ は scripts/generate-icons.sh が配色ごとに置き換える。 -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
