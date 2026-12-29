@@ -14,7 +14,7 @@ end
 # API キーの .p8。ASC_KEY_PATH がなければ fastlane/AuthKey_<キー ID>.p8 を使う。
 def asc_key_path
   explicit = ENV["ASC_KEY_PATH"].to_s.strip
-  path = explicit.empty? ? File.join(__dir__, "AuthKey_#{required_env('ASC_KEY_ID')}.p8") : File.expand_path(explicit)
+  path = explicit.empty? ? File.join(ROOT, "fastlane", "AuthKey_#{required_env('ASC_KEY_ID')}.p8") : File.expand_path(explicit)
   UI.user_error!("API キーのファイルが見つかりません: #{path}") unless File.exist?(path)
   path
 end
@@ -52,6 +52,34 @@ platform :ios do
   lane :screenshots do
     capture_screenshots
     Dir.chdir(ROOT) { sh("scripts/frame-screenshots.sh") }
+  end
+
+  desc "初回だけ: App ID・App Group・App Store Connect のアプリを登録する（Apple ID でのログインが必要）"
+  # App Group の作成とアプリの新規登録は API キーではできないため、Apple ID（2 ファクタ認証）で行う。
+  # 例: bundle exec fastlane ios register apple_id:you@example.com
+  lane :register do |options|
+    apple_id = options[:apple_id] || ENV["FASTLANE_USER"] || UI.user_error!("apple_id:<Apple ID> を指定してください。")
+    team = required_env("DEVELOPMENT_TEAM")
+    prefix = ENV.fetch("SB_BUNDLE_PREFIX", "com.colorbox.shortblock")
+    group = "group.#{prefix}"
+
+    produce(
+      username: apple_id, team_id: team, app_identifier: prefix, app_name: "ShortBlock",
+      language: "Japanese", app_version: marketing_version, sku: prefix,
+      enable_services: { app_group: "on" }
+    )
+    { "ContentBlocker" => "ShortBlock ContentBlocker", "WebExtension" => "ShortBlock WebExtension" }.each do |suffix, name|
+      produce(
+        username: apple_id, team_id: team, app_identifier: "#{prefix}.#{suffix}", app_name: name,
+        skip_itc: true, enable_services: { app_group: "on" }
+      )
+    end
+
+    common = ["-u", apple_id, "-b", team]
+    sh("bundle", "exec", "fastlane", "produce", "group", "-g", group, "-n", "ShortBlock", *common)
+    [prefix, "#{prefix}.ContentBlocker", "#{prefix}.WebExtension"].each do |identifier|
+      sh("bundle", "exec", "fastlane", "produce", "associate_group", "-a", identifier, *common, group)
+    end
   end
 
   desc "App Store 提出用の ipa を作る（自動署名。API キーが必要）"

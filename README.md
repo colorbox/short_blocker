@@ -65,6 +65,7 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
 | --- | --- |
 | `bundle exec fastlane ios test` | Swift と JavaScript のテスト |
 | `bundle exec fastlane ios screenshots` | スクリーンショットを撮り（`fastlane/screenshots-raw/`、Git 管理外）、見出しと背景を付けて `fastlane/screenshots/` に書き出す |
+| `bundle exec fastlane ios register apple_id:<Apple ID>` | 初回だけ。App ID・App Group・App Store Connect のアプリを登録する |
 | `bundle exec fastlane ios build` | 提出用の ipa を `build/` に作る（自動署名） |
 | `bundle exec fastlane ios beta` | テスト → ビルド → TestFlight へアップロード |
 | `bundle exec fastlane ios metadata` | メタデータとスクリーンショットだけを送る |
@@ -74,14 +75,20 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
 - 見出しの文言と並び順は `scripts/frame-screenshots.sh` にある（ImageMagick が必要）。App Store の検索結果には先頭の 3 枚が並ぶので、01〜03 に訴求したい内容を置いている。
 - API キーの `.p8` は `fastlane/AuthKey_<キー ID>.p8` に置けば自動で使う（`*.p8` と `fastlane/.env` は Git 管理外）。
 - スクリーンショットは UI テスト（`UITests/`）が撮る。アプリを `-SBScreenshots` 付きで起動すると、見本のルールと「すべて有効」の状態を表示する（Debug ビルドのみ。`App/Services/ScreenshotMode.swift`）。
-- `test` と `screenshots` 以外のレーンは API キーが必要で、**まだ一度も実行していない**。
 
-申請前に手作業で必要なこと:
+`test` と `screenshots` は実行済み。`build` は署名の手前まで確認した: API キーによる自動署名で 3 つの Bundle ID と
+プロファイルは作られたが、App Group（`group.com.colorbox.shortblock`）が未登録のためアーカイブに失敗する。
+`register`・`beta`・`metadata`・`release` は**まだ一度も実行していない**。
 
-1. App Store Connect でアプリを新規登録する（Bundle ID `com.colorbox.shortblock`、名前「ShortBlock」が使えるかはここで分かる）。API キーではアプリの新規登録ができない。
-2. App Store Connect の「App のプライバシー」で「データを収集しない」と回答する。
-3. 審査用の連絡先（氏名・電話番号・メールアドレス）を App Store Connect で入力する。リポジトリには置いていない。
-4. 実機の Safari で受入試験（仕様書 12 章）を行う。
+申請までに必要な手作業:
+
+1. App Group とアプリの登録（API キーではできない）。どちらかの方法で行う。
+   - `bundle exec fastlane ios register apple_id:<Apple ID>` を実行する（2 ファクタ認証の入力が必要）。
+   - または、Xcode に Apple ID でサインインして実機向けにビルドし（App Group が自動で作られる）、
+     App Store Connect の Web でアプリ（Bundle ID `com.colorbox.shortblock`、名前「ShortBlock」）を新規登録する。
+2. `bundle exec fastlane ios beta` で TestFlight に上げ、実機の Safari で受入試験（仕様書 12 章）を行う。
+3. App Store Connect の「App のプライバシー」で「データを収集しない」と回答し、審査用の連絡先（氏名・電話番号・メールアドレス）を入力する。リポジトリには置いていない。
+4. `bundle exec fastlane ios release submit:true` で審査に提出する。
 
 ## 実装範囲
 
