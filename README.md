@@ -1,4 +1,7 @@
-# PathBlock
+# ShortBlock
+
+YouTube ショートなどのショート動画を Safari でブロックする。仕組みとしては「特定ドメインの特定パス」を遮断する汎用のブロッカー。
+（仕様書と初期のコミットでは旧称の PathBlock と呼んでいる。）
 
 ドメイン単位ではなく **URL パス単位**で Safari の利用を制御する iOS / iPadOS アプリ（例: YouTube の `/shorts` 以下だけを遮断）。
 仕様は [docs/PathBlock_技術仕様書_v0.1.md](docs/PathBlock_技術仕様書_v0.1.md)。
@@ -19,10 +22,10 @@ Xcode プロジェクトは [XcodeGen](https://github.com/yonaskolb/XcodeGen) �
 
 ```sh
 xcodegen generate
-open PathBlock.xcodeproj
+open ShortBlock.xcodeproj
 
 # Swift のテスト（シミュレータ）
-xcodebuild -project PathBlock.xcodeproj -scheme PathBlock \
+xcodebuild -project ShortBlock.xcodeproj -scheme ShortBlock \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 
 # JavaScript 判定器のテスト
@@ -31,22 +34,60 @@ node --test Tests/matcher.test.js
 
 ### 識別子と署名
 
-Bundle ID と App Group は `Config/Shared.xcconfig` で決まる（既定は `com.colorbox.pathblock` / `group.com.colorbox.pathblock`）。
+Bundle ID と App Group は `Config/Shared.xcconfig` で決まる（既定は `com.colorbox.shortblock` / `group.com.colorbox.shortblock`）。
 実機で動かすときは `Config/Local.xcconfig`（Git 管理外）を作って上書きする。
 
 ```
-PB_BUNDLE_PREFIX = com.yourname.pathblock
+SB_BUNDLE_PREFIX = com.yourname.shortblock
 DEVELOPMENT_TEAM = ABCDE12345
 ```
 
 App Group は 3 ターゲットすべての Capability に登録されている必要がある。
 
+## アイコン
+
+元データは `Design/icon.svg.template`（分かれ道の片方だけを塞ぐ図案）。配色やパスを変えたら次を実行して PNG を書き出し直す。
+
+```sh
+scripts/generate-icons.sh   # rsvg-convert が必要（brew install librsvg）
+```
+
+アプリ用（通常・ダーク・色合い調整）は `App/Assets.xcassets/AppIcon.appiconset/`、Web Extension 用は `WebExtension/Resources/icon-*.png` に出力される。
+
+## App Store への申請（fastlane）
+
+```sh
+bundle install
+cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect API キーを記入
+```
+
+| コマンド | 内容 |
+| --- | --- |
+| `bundle exec fastlane ios test` | Swift と JavaScript のテスト |
+| `bundle exec fastlane ios screenshots` | スクリーンショットを撮り（`fastlane/screenshots-raw/`、Git 管理外）、見出しと背景を付けて `fastlane/screenshots/` に書き出す |
+| `bundle exec fastlane ios build` | 提出用の ipa を `build/` に作る（自動署名） |
+| `bundle exec fastlane ios beta` | テスト → ビルド → TestFlight へアップロード |
+| `bundle exec fastlane ios metadata` | メタデータとスクリーンショットだけを送る |
+| `bundle exec fastlane ios release` | テスト → ビルド → ビルドとメタデータを送る。`submit:true` を付けると審査に提出する |
+
+- ストアの掲載文は `fastlane/metadata/`（日本語のみ）、プライバシーポリシーは `docs/privacy-policy.md`。
+- 見出しの文言と並び順は `scripts/frame-screenshots.sh` にある（ImageMagick が必要）。App Store の検索結果には先頭の 3 枚が並ぶので、01〜03 に訴求したい内容を置いている。
+- API キーの `.p8` は `fastlane/AuthKey_<キー ID>.p8` に置けば自動で使う（`*.p8` と `fastlane/.env` は Git 管理外）。
+- スクリーンショットは UI テスト（`UITests/`）が撮る。アプリを `-SBScreenshots` 付きで起動すると、見本のルールと「すべて有効」の状態を表示する（Debug ビルドのみ。`App/Services/ScreenshotMode.swift`）。
+- `test` と `screenshots` 以外のレーンは API キーが必要で、**まだ一度も実行していない**。
+
+申請前に手作業で必要なこと:
+
+1. App Store Connect でアプリを新規登録する（Bundle ID `com.colorbox.shortblock`、名前「ShortBlock」が使えるかはここで分かる）。API キーではアプリの新規登録ができない。
+2. App Store Connect の「App のプライバシー」で「データを収集しない」と回答する。
+3. 審査用の連絡先（氏名・電話番号・メールアドレス）を App Store Connect で入力する。リポジトリには置いていない。
+4. 実機の Safari で受入試験（仕様書 12 章）を行う。
+
 ## 実装範囲
 
 - P0（FR-01〜09）: 実装済み。
-- P1: FR-10（YouTube の誘導 UI 非表示）、FR-11（X / Instagram / Reddit のプリセット）、FR-12（ポップアップからの追加）を実装済み。
+- P1: FR-10（YouTube の誘導 UI 非表示）、FR-11（Instagram / Facebook のリール、TikTok、X、Reddit のプリセット。YouTube 以外の URL 構造は実際のサイトと照合していない）、FR-12（ポップアップからの追加）を実装済み。
 - P2（エクスポート・インポート、時間帯、iCloud 同期）と課金: 未実装。
-- アプリアイコン・拡張機能アイコン: 未作成。
 
 ## 仕様書からの変更点・検証で分かったこと
 
@@ -58,7 +99,7 @@ App Group は 3 ターゲットすべての Capability に登録されている�
   そのため url-filter の先頭を `^https?://([^/?#]*@)?` としている。
 - **HSTS**: HSTS 対象ホストでは `http://www.youtube.com:443/shorts` が https に昇格してから照合され、遮断される。
   論理判定（プレビュー）は「非標準ポートは対象外」として ALLOW と表示するため、この場合だけ結果が食い違う。
-- **空のルール一覧**: Safari は空配列を受理しないため、一括停止時は実在しないホスト（`pathblock-placeholder.invalid`）だけを対象にしたルールを 1 件置く。
+- **空のルール一覧**: Safari は空配列を受理しないため、一括停止時は実在しないホスト（`shortblock-placeholder.invalid`）だけを対象にしたルールを 1 件置く。
 
 対応範囲として決めたこと:
 
@@ -67,12 +108,20 @@ App Group は 3 ターゲットすべての Capability に登録されている�
 - パーセントエンコードは復号も大文字・小文字の統一もしない（`%2F` と `%2f` は別物）。
 - `.` / `..` を含むパスはルールとして登録できない。判定対象の URL 側はブラウザと同じように解決してから比較する。
 
+## Web Extension の有効化について
+
+シミュレータの Safari（iOS 26.5）で実際に確かめた結果:
+
+- 「ShortBlock SPA ガード」をオンにし、youtube.com を「許可」にした状態では、モバイル版 YouTube の下部タブから Shorts を開くとトップページへ戻される。
+- サイトの権限が既定の「確認」のままだと Content Script が動かず、同じ操作で Shorts がそのまま再生される。直接 URL を開いた場合だけ Content Blocker が遮断する。
+- 「設定」の機能拡張一覧では、Content Blocker は「ShortBlock」、Web Extension は「ShortBlock SPA ガード」と表示される。
+
 ## 未検証の事項
 
 シミュレータと WKWebView までで確認しており、**実機の Safari では未検証**。仕様書 12 章の受入試験（T01〜T22）は実機で行う必要がある。特に:
 
 - Safari 本体での遮断（T01〜T05、T16）。WKWebView での一致は確認済みだが、Safari の Content Blocker 経由では未確認。
-- Web Extension 全体（T06〜T08、T12、T22）。JavaScript は構文チェックと判定器のテストのみで、Safari 上での動作は未確認。
+- Web Extension（T06〜T08、T12、T22）。シミュレータの Safari で「Shorts タブを開くとトップへ戻る」ことだけ確認した。リンクのクリック阻止、戻る・進む、Shorts 導線の非表示、ポップアップからの追加、実機での動作は未確認。
 - YouTube の DOM セレクター（`WebExtension/Resources/adapters/youtube.js`）は実際のページと照合していない。
 - Native Handler（拡張機能プロセス）からの `SFContentBlockerManager.reloadContentBlocker` が成功するか。
   失敗しても設定は保存され、次にアプリを開いたときに再適用される。

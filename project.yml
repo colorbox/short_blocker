@@ -1,4 +1,4 @@
-name: PathBlock
+name: ShortBlock
 options:
   deploymentTarget:
     iOS: "18.0"
@@ -19,7 +19,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
 
 targets:
-  PathBlock:
+  ShortBlock:
     type: application
     platform: iOS
     sources:
@@ -31,7 +31,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: PathBlock
+        CFBundleDisplayName: ShortBlock
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -47,18 +47,20 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
-            CFBundleURLSchemes: [pathblock]
-        PBAppGroupIdentifier: $(PB_APP_GROUP)
-        PBContentBlockerIdentifier: $(PB_BUNDLE_PREFIX).ContentBlocker
+            CFBundleURLSchemes: [shortblock]
+        SBAppGroupIdentifier: $(SB_APP_GROUP)
+        SBContentBlockerIdentifier: $(SB_BUNDLE_PREFIX).ContentBlocker
     entitlements:
-      path: App/PathBlock.entitlements
+      path: App/ShortBlock.entitlements
       properties:
         com.apple.security.application-groups:
-          - $(PB_APP_GROUP)
+          - $(SB_APP_GROUP)
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX)
+        PRODUCT_BUNDLE_IDENTIFIER: $(SB_BUNDLE_PREFIX)
         GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: NO
 
   ContentBlocker:
     type: app-extension
@@ -69,11 +71,11 @@ targets:
     info:
       path: ContentBlocker/Info.plist
       properties:
-        CFBundleDisplayName: PathBlock ブロッカー
+        CFBundleDisplayName: ShortBlock ブロッカー
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        PBAppGroupIdentifier: $(PB_APP_GROUP)
-        PBContentBlockerIdentifier: $(PB_BUNDLE_PREFIX).ContentBlocker
+        SBAppGroupIdentifier: $(SB_APP_GROUP)
+        SBContentBlockerIdentifier: $(SB_BUNDLE_PREFIX).ContentBlocker
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.content-blocker
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler
@@ -81,10 +83,10 @@ targets:
       path: ContentBlocker/ContentBlocker.entitlements
       properties:
         com.apple.security.application-groups:
-          - $(PB_APP_GROUP)
+          - $(SB_APP_GROUP)
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX).ContentBlocker
+        PRODUCT_BUNDLE_IDENTIFIER: $(SB_BUNDLE_PREFIX).ContentBlocker
         GENERATE_INFOPLIST_FILE: NO
 
   WebExtension:
@@ -105,11 +107,11 @@ targets:
     info:
       path: WebExtension/Info.plist
       properties:
-        CFBundleDisplayName: PathBlock SPA ガード
+        CFBundleDisplayName: ShortBlock SPA ガード
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        PBAppGroupIdentifier: $(PB_APP_GROUP)
-        PBContentBlockerIdentifier: $(PB_BUNDLE_PREFIX).ContentBlocker
+        SBAppGroupIdentifier: $(SB_APP_GROUP)
+        SBContentBlockerIdentifier: $(SB_BUNDLE_PREFIX).ContentBlocker
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
@@ -117,13 +119,13 @@ targets:
       path: WebExtension/WebExtension.entitlements
       properties:
         com.apple.security.application-groups:
-          - $(PB_APP_GROUP)
+          - $(SB_APP_GROUP)
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX).WebExtension
+        PRODUCT_BUNDLE_IDENTIFIER: $(SB_BUNDLE_PREFIX).WebExtension
         GENERATE_INFOPLIST_FILE: NO
 
-  PathBlockTests:
+  ShortBlockTests:
     type: bundle.unit-test
     platform: iOS
     sources:
@@ -137,20 +139,43 @@ targets:
       - path: App/Services
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(PB_BUNDLE_PREFIX).Tests
+        PRODUCT_BUNDLE_IDENTIFIER: $(SB_BUNDLE_PREFIX).Tests
         GENERATE_INFOPLIST_FILE: YES
 
+  # App Store 用スクリーンショットを撮る UI テスト（fastlane screenshots から実行する）。
+  ShortBlockUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: ShortBlock
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SB_BUNDLE_PREFIX).UITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ShortBlock
+
 schemes:
-  PathBlock:
+  ShortBlock:
     build:
       targets:
-        PathBlock: all
-        PathBlockTests: [test]
+        ShortBlock: all
+        ShortBlockTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - PathBlockTests
+        - ShortBlockTests
     archive:
       config: Release
+  ShortBlockScreenshots:
+    build:
+      targets:
+        ShortBlock: all
+        ShortBlockUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - ShortBlockUITests
