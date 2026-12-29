@@ -1,13 +1,13 @@
-// PathBlock の識別子設定。
+// ShortBlock の識別子設定。
 // 自分の開発者アカウントに合わせる場合は Config/Local.xcconfig（Git 管理外）を作成し、
 // 以下の値を上書きする。例:
-//   PB_BUNDLE_PREFIX = com.yourname.pathblock
+//   SB_BUNDLE_PREFIX = com.yourname.shortblock
 //   DEVELOPMENT_TEAM = ABCDE12345
 
-// アプリ本体の Bundle ID。拡張機能は <PB_BUNDLE_PREFIX>.ContentBlocker / .WebExtension になる。
-PB_BUNDLE_PREFIX = com.colorbox.pathblock
+// アプリ本体の Bundle ID。拡張機能は <SB_BUNDLE_PREFIX>.ContentBlocker / .WebExtension になる。
+SB_BUNDLE_PREFIX = com.colorbox.shortblock
 
 // アプリと 2 つの拡張機能が共有する App Group。
-PB_APP_GROUP = group.$(PB_BUNDLE_PREFIX)
+SB_APP_GROUP = group.$(SB_BUNDLE_PREFIX)
 
 #include? "Local.xcconfig"

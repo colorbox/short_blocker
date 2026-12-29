@@ -3,7 +3,7 @@
 "use strict";
 
 const api = globalThis.browser ?? globalThis.chrome;
-const Matcher = globalThis.PathBlockMatcher;
+const Matcher = globalThis.ShortBlockMatcher;
 
 const $ = (id) => document.getElementById(id);
 

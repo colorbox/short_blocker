@@ -5,7 +5,7 @@
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   } else {
-    root.PathBlockMatcher = api;
+    root.ShortBlockMatcher = api;
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";

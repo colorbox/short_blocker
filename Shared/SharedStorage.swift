@@ -26,11 +26,11 @@ struct SharedStorage: Sendable {
     let baseURL: URL
 
     static var appGroupIdentifier: String {
-        Bundle.main.object(forInfoDictionaryKey: "PBAppGroupIdentifier") as? String ?? ""
+        Bundle.main.object(forInfoDictionaryKey: "SBAppGroupIdentifier") as? String ?? ""
     }
 
     static var contentBlockerIdentifier: String {
-        Bundle.main.object(forInfoDictionaryKey: "PBContentBlockerIdentifier") as? String ?? ""
+        Bundle.main.object(forInfoDictionaryKey: "SBContentBlockerIdentifier") as? String ?? ""
     }
 
     static func appGroup() throws -> SharedStorage {

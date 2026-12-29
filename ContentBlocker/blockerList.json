@@ -5,7 +5,7 @@
     },
     "trigger": {
       "resource-type": ["top-document"],
-      "url-filter": "^https?://pathblock-placeholder\\.invalid/",
+      "url-filter": "^https?://shortblock-placeholder\\.invalid/",
       "url-filter-is-case-sensitive": true
     }
   }

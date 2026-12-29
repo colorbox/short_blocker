@@ -4,11 +4,11 @@
 "use strict";
 
 const api = globalThis.browser ?? globalThis.chrome;
-const Matcher = globalThis.PathBlockMatcher;
+const Matcher = globalThis.ShortBlockMatcher;
 
 // Safari はこの値を無視して、拡張機能を含むアプリの Native Handler に届ける。
 const NATIVE_APP_ID = "application.id";
-const STORAGE_KEY = "pathblock";
+const STORAGE_KEY = "shortblock";
 
 let inflightSync = null;
 

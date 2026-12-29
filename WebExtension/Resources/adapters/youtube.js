@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const ROOT = "html.pathblock-hide-ui";
+  const ROOT = "html.shortblock-hide-ui";
   const SHORTS_LINK = 'a[href^="/shorts/"], a[href="/shorts"]';
 
   const selectors = [
@@ -51,5 +51,5 @@
     css: selectors.map((selector) => `${ROOT} ${selector}`).join(",\n") + " { display: none !important; }",
   };
 
-  (globalThis.PathBlockAdapters ??= []).push(adapter);
+  (globalThis.ShortBlockAdapters ??= []).push(adapter);
 })();

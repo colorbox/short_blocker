@@ -4,21 +4,21 @@
 (function () {
   "use strict";
 
-  const Matcher = globalThis.PathBlockMatcher;
+  const Matcher = globalThis.ShortBlockMatcher;
   const api = globalThis.browser ?? globalThis.chrome;
   if (!Matcher || !api || window.top !== window) return;
 
-  const STORAGE_KEY = "pathblock";
-  const LAST_ALLOWED_KEY = "pathblock:lastAllowed";
-  const RECOVERY_KEY = "pathblock:recovery";
+  const STORAGE_KEY = "shortblock";
+  const LAST_ALLOWED_KEY = "shortblock:lastAllowed";
+  const RECOVERY_KEY = "shortblock:recovery";
   const MUTATION_DEBOUNCE_MS = 250;
   const POLL_INTERVAL_MS = 1000;
   const LOOP_WINDOW_MS = 10000;
   const LOOP_LIMIT = 3;
-  const UI_CLASS = "pathblock-hide-ui";
-  const STYLE_ID = "pathblock-adapter-style";
+  const UI_CLASS = "shortblock-hide-ui";
+  const STYLE_ID = "shortblock-adapter-style";
 
-  const adapter = (globalThis.PathBlockAdapters ?? []).find((a) => a.matchesHost(location.hostname)) ?? null;
+  const adapter = (globalThis.ShortBlockAdapters ?? []).find((a) => a.matchesHost(location.hostname)) ?? null;
 
   let configuration = null;
   // このページのホストに関係するルールだけを保持する。
@@ -126,7 +126,7 @@
   function showOverlay() {
     if (overlay?.isConnected) return;
     const host = document.createElement("div");
-    host.setAttribute("data-pathblock", "overlay");
+    host.setAttribute("data-shortblock", "overlay");
     host.style.cssText =
       "all: initial; position: fixed; inset: 0; z-index: 2147483647; display: block;";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -157,12 +157,12 @@
     const panel = document.createElement("div");
     panel.className = "panel";
     panel.setAttribute("role", "alertdialog");
-    panel.setAttribute("aria-label", "PathBlock によりブロックされています");
+    panel.setAttribute("aria-label", "ShortBlock によりブロックされています");
 
     const title = document.createElement("h1");
     title.textContent = "このページはブロックされています";
     const body = document.createElement("p");
-    body.textContent = "PathBlock のルールに一致する URL です。";
+    body.textContent = "ShortBlock のルールに一致する URL です。";
 
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -214,14 +214,14 @@
     if (!isBlocked(destination)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    showToast("PathBlock: このリンクはブロックされています");
+    showToast("ShortBlock: このリンクはブロックされています");
   }
 
   function showToast(text) {
-    document.querySelector("[data-pathblock='toast']")?.remove();
+    document.querySelector("[data-shortblock='toast']")?.remove();
     clearTimeout(toastTimer);
     const toast = document.createElement("div");
-    toast.setAttribute("data-pathblock", "toast");
+    toast.setAttribute("data-shortblock", "toast");
     toast.setAttribute("role", "status");
     toast.textContent = text;
     toast.style.cssText =

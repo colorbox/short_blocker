@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(PB_APP_GROUP)</string>
+		<string>$(SB_APP_GROUP)</string>
 	</array>
 </dict>
 </plist>

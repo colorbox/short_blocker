@@ -23,7 +23,7 @@ final class WebKitBlockingTests: XCTestCase {
             var configuration = RuleConfiguration.empty
             configuration.rules = [group.blockingRule]
             let json = try XCTUnwrap(String(data: RuleCompiler.compile(configuration), encoding: .utf8))
-            let identifier = "PathBlockBlockingTests-\(index)-\(UUID().uuidString)"
+            let identifier = "ShortBlockBlockingTests-\(index)-\(UUID().uuidString)"
             let compiled = try await ruleStore.compileContentRuleList(forIdentifier: identifier, encodedContentRuleList: json)
             let ruleList = try XCTUnwrap(compiled)
 
@@ -66,6 +66,8 @@ private final class NavigationProbe: NSObject, WKNavigationDelegate {
     private static let blockedByContentBlocker = 104
 
     private var continuation: CheckedContinuation<Outcome, Never>?
+    /// 待ち合わせごとの番号。前の待ち合わせのタイマーが、後の待ち合わせを打ち切らないようにする。
+    private var generation = 0
 
     /// 空のページを開いたうえで、ページ内のスクリプトから生の URL 文字列へ遷移させる。
     /// URL の解釈と正規化を Foundation ではなく WebKit 自身に行わせるため。
@@ -78,10 +80,12 @@ private final class NavigationProbe: NSObject, WKNavigationDelegate {
     private func wait(for start: () -> Void) async -> Outcome {
         await withCheckedContinuation { continuation in
             self.continuation = continuation
+            generation += 1
+            let current = generation
             start()
             Task {
                 try? await Task.sleep(for: .seconds(15))
-                if self.continuation != nil { self.finish(.timedOut) }
+                if self.generation == current, self.continuation != nil { self.finish(.timedOut) }
             }
         }
     }

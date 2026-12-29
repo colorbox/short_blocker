@@ -99,7 +99,7 @@ final class RuleCompilerTests: XCTestCase {
 
         for candidate in [configuration, .empty] {
             let json = try XCTUnwrap(String(data: RuleCompiler.compile(candidate), encoding: .utf8))
-            let identifier = "PathBlockTests-\(UUID().uuidString)"
+            let identifier = "ShortBlockTests-\(UUID().uuidString)"
             let store = try XCTUnwrap(WKContentRuleListStore.default())
             let list = try await store.compileContentRuleList(forIdentifier: identifier, encodedContentRuleList: json)
             XCTAssertNotNil(list)

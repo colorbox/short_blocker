@@ -17,7 +17,7 @@ enum RuleCompiler {
     }
 
     /// Safari は空のルール一覧を受理しないため、全体無効時は実在しないホストだけを対象にしたルールを置く。
-    static let placeholderFilter = #"^https?://pathblock-placeholder\.invalid/"#
+    static let placeholderFilter = #"^https?://shortblock-placeholder\.invalid/"#
 
     private static let regexMetaCharacters = Set(#"\.*+?()[]{}^$|"#)
 
@@ -86,7 +86,7 @@ enum RuleCompiler {
 
     static var placeholderData: Data {
         // 固定の入力なので失敗しない。
-        (try? compile(.empty)) ?? Data(#"[{"trigger":{"url-filter":"^https?://pathblock-placeholder\\.invalid/"},"action":{"type":"block"}}]"#.utf8)
+        (try? compile(.empty)) ?? Data(#"[{"trigger":{"url-filter":"^https?://shortblock-placeholder\\.invalid/"},"action":{"type":"block"}}]"#.utf8)
     }
 
     /// Safari に渡す前の JSON 構造検証。

@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>PathBlock ブロッカー</string>
+	<string>ShortBlock ブロッカー</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,9 +27,9 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler</string>
 	</dict>
-	<key>PBAppGroupIdentifier</key>
-	<string>$(PB_APP_GROUP)</string>
-	<key>PBContentBlockerIdentifier</key>
-	<string>$(PB_BUNDLE_PREFIX).ContentBlocker</string>
+	<key>SBAppGroupIdentifier</key>
+	<string>$(SB_APP_GROUP)</string>
+	<key>SBContentBlockerIdentifier</key>
+	<string>$(SB_BUNDLE_PREFIX).ContentBlocker</string>
 </dict>
 </plist>

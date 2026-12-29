@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct PathBlockApp: App {
+struct ShortBlockApp: App {
     @State private var store = RuleStore.live()
 
     var body: some Scene {
@@ -46,9 +46,9 @@ struct RootView: View {
         .onOpenURL(perform: handle)
     }
 
-    /// `pathblock://add?url=...` で、URL を入力済みの追加画面を開く。
+    /// `shortblock://add?url=...` で、URL を入力済みの追加画面を開く。
     private func handle(_ url: URL) {
-        guard url.scheme == "pathblock", url.host() == "add",
+        guard url.scheme == "shortblock", url.host() == "add",
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let target = components.queryItems?.first(where: { $0.name == "url" })?.value,
               case .success(let extracted) = RuleValidator.extract(fromURL: target)

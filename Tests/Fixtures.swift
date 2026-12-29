@@ -71,7 +71,7 @@ final class MockReloader: ContentBlockerReloading, ContentBlockerStateChecking, 
 extension XCTestCase {
     /// テストごとの一時ディレクトリを共有領域として使う。
     func makeTemporaryStorage() -> SharedStorage {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("PathBlockTests-\(UUID().uuidString)", isDirectory: true)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ShortBlockTests-\(UUID().uuidString)", isDirectory: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: url) }
         return SharedStorage(baseURL: url)
     }
