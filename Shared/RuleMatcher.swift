@@ -82,47 +82,70 @@ struct ParsedURL: Equatable, Sendable {
     let path: String
     let hasUserInfo: Bool
 
+    /// スキームがなければ https とみなして解釈する（貼り付けられた `youtube.com/shorts` などのため）。
+    /// クエリの中に `://` を含むだけの入力を、スキーム付きと誤認しない。
+    static func parseAssumingHTTPS(_ input: String) -> Result<ParsedURL, ParseError> {
+        parse(hasScheme(input) ? input : "https://" + input.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// 先頭が `scheme:/` または `scheme:\` の形かどうか。`host:8080/path` はスキーム付きとみなさない。
+    static func hasScheme(_ input: String) -> Bool {
+        let scalars = Array(input.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars)
+        guard let colon = scalars.firstIndex(of: ":"), colon > 0, colon + 1 < scalars.count else { return false }
+        guard isSchemeName(scalars[..<colon]) else { return false }
+        return scalars[colon + 1] == "/" || scalars[colon + 1] == "\\"
+    }
+
+    private static func isSchemeName(_ scalars: ArraySlice<Unicode.Scalar>) -> Bool {
+        guard let first = scalars.first, isASCIILetter(first) else { return false }
+        return scalars.allSatisfy { isASCIILetter($0) || ("0"..."9").contains($0) || $0 == "+" || $0 == "-" || $0 == "." }
+    }
+
+    private static func isASCIILetter(_ scalar: Unicode.Scalar) -> Bool {
+        ("a"..."z").contains(scalar) || ("A"..."Z").contains(scalar)
+    }
+
+    /// 解析は Unicode スカラー単位で行う。Character 単位だと、CRLF（1 文字扱い）や
+    /// 区切り文字に結合文字が続く場合を取りこぼし、ブラウザと解釈がずれる。
     static func parse(_ input: String) -> Result<ParsedURL, ParseError> {
-        var text = input.trimmingCharacters(in: .whitespacesAndNewlines.union(.controlCharacters))
-        text.removeAll { $0 == "\t" || $0 == "\n" || $0 == "\r" }
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines.union(.controlCharacters))
+        let text = Array(trimmed.unicodeScalars).filter { $0 != "\t" && $0 != "\n" && $0 != "\r" }
         guard !text.isEmpty else { return .failure(.empty) }
 
         guard let colon = text.firstIndex(of: ":") else { return .failure(.invalid) }
-        let scheme = text[..<colon].lowercased()
-        guard let first = scheme.unicodeScalars.first, first.isASCII, first.properties.isAlphabetic,
-              scheme.unicodeScalars.allSatisfy({ $0.isASCII && ($0.properties.isAlphabetic || ("0"..."9").contains(Character($0)) || "+-.".unicodeScalars.contains($0)) })
-        else { return .failure(.invalid) }
+        guard isSchemeName(text[..<colon]) else { return .failure(.invalid) }
+        let scheme = String(String.UnicodeScalarView(text[..<colon])).lowercased()
         guard scheme == "http" || scheme == "https" else { return .failure(.unsupportedScheme) }
 
-        var rest = text[text.index(after: colon)...]
+        var rest = text[(colon + 1)...]
         while let head = rest.first, head == "/" || head == "\\" { rest = rest.dropFirst() }
 
-        let authorityEnd = rest.firstIndex(where: { "/\\?#".contains($0) }) ?? rest.endIndex
+        let authorityEnd = rest.firstIndex(where: { $0 == "/" || $0 == "\\" || $0 == "?" || $0 == "#" }) ?? rest.endIndex
         var authority = rest[..<authorityEnd]
         let remainder = rest[authorityEnd...]
 
         var hasUserInfo = false
         if let at = authority.lastIndex(of: "@") {
             hasUserInfo = true
-            authority = authority[authority.index(after: at)...]
+            authority = authority[(at + 1)...]
         }
 
         var port: Int?
         if let portColon = authority.lastIndex(of: ":") {
-            let portText = authority[authority.index(after: portColon)...]
-            guard portText.allSatisfy({ $0.isASCII && $0.isNumber }) else { return .failure(.invalid) }
+            let portText = authority[(portColon + 1)...]
+            guard portText.allSatisfy({ ("0"..."9").contains($0) }) else { return .failure(.invalid) }
             if !portText.isEmpty {
-                guard let value = Int(portText), value <= 65535 else { return .failure(.invalid) }
+                guard let value = Int(String(String.UnicodeScalarView(portText))), value <= 65535 else { return .failure(.invalid) }
                 port = value
             }
             authority = authority[..<portColon]
         }
         if port == (scheme == "https" ? 443 : 80) { port = nil }
 
-        guard let host = HostNormalizer.asciiHost(String(authority)) else { return .failure(.invalid) }
+        guard let host = HostNormalizer.asciiHost(String(String.UnicodeScalarView(authority))) else { return .failure(.invalid) }
 
         let pathEnd = remainder.firstIndex(where: { $0 == "?" || $0 == "#" }) ?? remainder.endIndex
-        var path = String(remainder[..<pathEnd]).replacingOccurrences(of: "\\", with: "/")
+        var path = String(String.UnicodeScalarView(remainder[..<pathEnd])).replacingOccurrences(of: "\\", with: "/")
         if path.isEmpty { path = "/" }
         path = PathEncoding.removeDotSegments(PathEncoding.encode(path))
 
@@ -136,21 +159,47 @@ enum HostNormalizer {
         .union(.whitespacesAndNewlines)
         .union(.controlCharacters)
 
-    /// 変換できない、またはホストとして不正な文字を含む場合は nil。末尾ドットは保持する。
-    static func asciiHost(_ raw: String) -> String? {
-        guard !raw.isEmpty, raw.rangeOfCharacter(from: forbidden) == nil else { return nil }
-        let lowered = raw.lowercased()
-        if lowered.unicodeScalars.allSatisfy(\.isASCII) { return lowered }
+    /// IDNA が無視する文字（ソフトハイフンなど）。ブラウザは取り除いてから比較する。
+    private static let ignored: Set<Unicode.Scalar> = ["\u{00AD}", "\u{034F}", "\u{200B}", "\u{2060}", "\u{FEFF}"]
 
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = lowered
-        guard let encoded = components.encodedHost?.lowercased(),
-              !encoded.isEmpty,
-              encoded.unicodeScalars.allSatisfy(\.isASCII),
-              !encoded.contains("%")
-        else { return nil }
-        return encoded
+    /// 変換できない、またはホストとして不正な文字を含む場合は nil。末尾ドットは保持する。
+    /// ブラウザと同じく、ホスト中の `%XX` は復号してから扱う（`youtube%2Ecom` は `youtube.com`）。
+    static func asciiHost(_ raw: String) -> String? {
+        var text = raw
+        if text.contains("%") {
+            guard let decoded = text.removingPercentEncoding else { return nil }
+            text = decoded
+        }
+        text = String(String.UnicodeScalarView(text.unicodeScalars.filter { !ignored.contains($0) }))
+        guard !text.isEmpty, text.rangeOfCharacter(from: forbidden) == nil else { return nil }
+
+        var host = text.lowercased()
+        if !host.unicodeScalars.allSatisfy(\.isASCII) {
+            var components = URLComponents()
+            components.scheme = "https"
+            components.host = host
+            guard let encoded = components.encodedHost?.lowercased(),
+                  !encoded.isEmpty,
+                  encoded.unicodeScalars.allSatisfy(\.isASCII),
+                  !encoded.contains("%")
+            else { return nil }
+            host = encoded
+        }
+        return looksLikeNonCanonicalIPv4(host) ? nil : host
+    }
+
+    /// ブラウザは最後のラベルが数値のホストを IPv4 として解釈し、`1.2.3` を `1.2.0.3` のように書き換える。
+    /// その変換は再現せず、正規形（10 進 4 組）以外は「解釈できない」として扱う。
+    private static func looksLikeNonCanonicalIPv4(_ host: String) -> Bool {
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard let last = labels.last(where: { !$0.isEmpty }) else { return false }
+        let isNumeric = last.allSatisfy(\.isNumber) || last.hasPrefix("0x")
+        guard isNumeric else { return false }
+        let canonical = labels.count == 4 && labels.allSatisfy { label in
+            guard let value = Int(label), value <= 255 else { return false }
+            return String(value) == label
+        }
+        return !canonical
     }
 }
 
@@ -161,13 +210,15 @@ enum RuleMatcher {
         return rule.includeSubdomains && hostname.hasSuffix("." + rule.host)
     }
 
-    static func pathMatches(_ rule: BlockingRule, pathname: String) -> Bool {
+    static func pathMatches(_ rule: BlockingRule, pathname rawPathname: String) -> Bool {
+        let path = rule.caseInsensitivePath ? rule.path.lowercased() : rule.path
+        let pathname = rule.caseInsensitivePath ? rawPathname.lowercased() : rawPathname
         switch rule.match {
         case .exact:
-            return pathname == rule.path
+            return pathname == path
         case .subtree:
-            if rule.path == "/" { return true }
-            return pathname == rule.path || pathname.hasPrefix(rule.path + "/")
+            if path == "/" { return true }
+            return pathname == path || pathname.hasPrefix(path + "/")
         }
     }
 
@@ -191,8 +242,9 @@ enum RuleMatcher {
     }
 
     /// 有効なルールのうち一つでも一致すれば BLOCK。
+    /// スキームが省略されていれば https とみなす（ルール作成時の取り出しと同じ扱い）。
     static func evaluate(_ urlString: String, rules: [BlockingRule]) -> Result<Evaluation, ParsedURL.ParseError> {
-        ParsedURL.parse(urlString).map { url in
+        ParsedURL.parseAssumingHTTPS(urlString).map { url in
             Evaluation(url: url, matchedRules: rules.filter { $0.isEnabled && matches($0, url) })
         }
     }

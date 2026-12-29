@@ -37,7 +37,9 @@ enum RuleCompiler {
         guard rule.host.unicodeScalars.allSatisfy(\.isASCII) else { throw CompileError.nonASCII(rule.host) }
         guard rule.path.unicodeScalars.allSatisfy(\.isASCII) else { throw CompileError.nonASCII(rule.path) }
 
-        let hostPattern = (rule.includeSubdomains ? #"([a-z0-9-]+\.)*"# : "") + escapeRegex(rule.host)
+        // サブドメイン部分は、論理判定（末尾一致）が受け入れるものをすべて受け入れる。
+        // 文字を [a-z0-9-] に限ると、my_sub.example.com のようなホストだけ Safari で遮断されない。
+        let hostPattern = (rule.includeSubdomains ? #"([^/?#@:]+\.)?"# : "") + escapeRegex(rule.host)
         // WebKit は URL のユーザー情報（user@）を残したまま照合するため、それを読み飛ばす。
         // これがないと https://user@host/path の形で遮断をすり抜けられる（WebKitBlockingTests で確認）。
         let prefix = #"^https?://([^/?#]*@)?"# + hostPattern
@@ -54,11 +56,11 @@ enum RuleCompiler {
         }
     }
 
-    static func entry(urlFilter: String) -> [String: Any] {
+    static func entry(urlFilter: String, caseSensitive: Bool = true) -> [String: Any] {
         [
             "trigger": [
                 "url-filter": urlFilter,
-                "url-filter-is-case-sensitive": true,
+                "url-filter-is-case-sensitive": caseSensitive,
                 "resource-type": ["top-document"],
             ] as [String: Any],
             "action": ["type": "block"],
@@ -67,17 +69,18 @@ enum RuleCompiler {
 
     /// 設定全体を Content Blocker の JSON データにする。一括停止中・有効ルールなしの場合はプレースホルダーのみ。
     static func compile(_ configuration: RuleConfiguration) throws -> Data {
-        var filters: [String] = []
+        var entries: [[String: Any]] = []
         var seen = Set<String>()
         for rule in configuration.activeRules {
-            for filter in try urlFilters(for: rule) where seen.insert(filter).inserted {
-                filters.append(filter)
+            let caseSensitive = !rule.caseInsensitivePath
+            for filter in try urlFilters(for: rule) where seen.insert("\(caseSensitive)|\(filter)").inserted {
+                entries.append(entry(urlFilter: filter, caseSensitive: caseSensitive))
             }
         }
-        if filters.isEmpty { filters = [placeholderFilter] }
+        if entries.isEmpty { entries = [entry(urlFilter: placeholderFilter)] }
 
         let data = try JSONSerialization.data(
-            withJSONObject: filters.map(entry(urlFilter:)),
+            withJSONObject: entries,
             options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         )
         try validateStructure(data)

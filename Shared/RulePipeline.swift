@@ -10,7 +10,9 @@ enum ConfigurationLoad: Equatable {
     case loaded(RuleConfiguration)
     /// まだ一度も保存されていない。
     case missing
-    /// 読めない・解釈できない。Safari には直近の正常なルールが残る。
+    /// ファイルを読めなかった（一時的な入出力エラーなど）。内容が壊れているとは限らない。
+    case unreadable(String)
+    /// 読めたが解釈できない。Safari には直近の正常なルールが残る。
     case corrupted(String)
     /// このバージョンのアプリより新しい形式。
     case unsupportedSchema(Int)
@@ -18,11 +20,17 @@ enum ConfigurationLoad: Equatable {
 
 enum PipelineError: LocalizedError, Equatable {
     case configurationUnreadable(String)
+    case resetNotNeeded
+    case ruleNotFound
 
     var errorDescription: String? {
         switch self {
         case .configurationUnreadable(let reason):
-            return "保存済みの設定を読み込めないため変更できません（\(reason)）。"
+            return "保存したルールを読み込めないため変更できません（\(reason)）。"
+        case .resetNotNeeded:
+            return "保存したルールは正常に読み込めました。初期化は行っていません。"
+        case .ruleNotFound:
+            return "このルールは見つかりませんでした。すでに削除されている可能性があります。"
         }
     }
 }
@@ -48,7 +56,7 @@ struct RulePipeline: Sendable {
             guard let read = try storage.read(storage.configurationURL) else { return .missing }
             data = read
         } catch {
-            return .corrupted(error.localizedDescription)
+            return .unreadable(error.localizedDescription)
         }
 
         struct SchemaProbe: Decodable { let schemaVersion: Int }
@@ -86,7 +94,7 @@ struct RulePipeline: Sendable {
             switch loadConfiguration() {
             case .loaded(let loaded): configuration = loaded
             case .missing: configuration = .empty
-            case .corrupted(let reason): throw PipelineError.configurationUnreadable(reason)
+            case .unreadable(let reason), .corrupted(let reason): throw PipelineError.configurationUnreadable(reason)
             case .unsupportedSchema(let version):
                 throw PipelineError.configurationUnreadable("新しいバージョンの形式 v\(version)")
             }
@@ -96,13 +104,29 @@ struct RulePipeline: Sendable {
         }
     }
 
-    /// 破損した設定を退避し、空の設定で作り直す。
+    /// 壊れた設定を退避し、空の設定で作り直す。
+    /// 退避できない場合や、読み直したら正常だった場合は何も消さずに中止する。
     func resetConfiguration() throws -> Committed {
         try storage.withLock {
-            if let broken = try? storage.read(storage.configurationURL) {
-                try? storage.write(broken, to: storage.corruptedConfigurationURL)
+            switch loadConfiguration() {
+            case .loaded:
+                throw PipelineError.resetNotNeeded
+            case .unreadable(let reason):
+                throw PipelineError.configurationUnreadable(reason)
+            case .missing, .corrupted, .unsupportedSchema:
+                break
             }
-            let lastRevision = loadAppliedState()?.attemptedRevision ?? 0
+
+            var salvagedRevision = 0
+            if let broken = try storage.read(storage.configurationURL) {
+                try storage.write(broken, to: storage.corruptedConfigurationURL(at: now()))
+                // 壊れていてもリビジョンだけは読めることがある。番号が後戻りしないようにする。
+                if let object = try? JSONSerialization.jsonObject(with: broken) as? [String: Any],
+                   let revision = object["revision"] as? Int {
+                    salvagedRevision = revision
+                }
+            }
+            let lastRevision = max(loadAppliedState()?.attemptedRevision ?? 0, salvagedRevision)
             return try save(.empty, revision: lastRevision + 1)
         }
     }
@@ -119,6 +143,8 @@ struct RulePipeline: Sendable {
         }
     }
 
+    /// 候補ルールを先に書き、設定ファイルの書き込みを確定点にする。
+    /// 設定の書き込みに失敗したら候補ルールを元に戻し、2 つのファイルが食い違ったままにしない。
     private func save(_ candidate: RuleConfiguration, revision: Int) throws -> Committed {
         var configuration = try RuleValidator.normalized(candidate)
         configuration.schemaVersion = RuleConfiguration.currentSchemaVersion
@@ -127,8 +153,19 @@ struct RulePipeline: Sendable {
         // 保存形式（秒単位の日時など）を通した値を返し、メモリ上の設定とファイルの内容を一致させる。
         let encoded = try SharedStorage.encoder.encode(configuration)
         configuration = try SharedStorage.decoder.decode(RuleConfiguration.self, from: encoded)
-        try storage.write(encoded, to: storage.configurationURL)
+
+        let previousRules = try? storage.read(storage.activeRulesURL)
         try storage.write(compiled, to: storage.activeRulesURL)
+        do {
+            try storage.write(encoded, to: storage.configurationURL)
+        } catch {
+            if let previousRules {
+                try? storage.write(previousRules, to: storage.activeRulesURL)
+            } else {
+                try? FileManager.default.removeItem(at: storage.activeRulesURL)
+            }
+            throw error
+        }
         return Committed(configuration: configuration, compiledRules: compiled)
     }
 
@@ -136,38 +173,89 @@ struct RulePipeline: Sendable {
 
     /// 候補ルールを Safari に読み込ませ、結果を applied-state.json に記録する。
     /// 失敗時は直近の正常なルールへ戻して再読み込みし、それも失敗したら「不明」とする。
+    ///
+    /// 再読み込みの間はロックを持たないため、別のプロセスが候補ルールを書き換えることがある。
+    /// Safari が実際に読んだのは再読み込み時点の候補ルールなので、成功後にその内容を確かめ、
+    /// 渡したはずのルールと違っていれば「適用済み」とは記録しない。
     @discardableResult
     func apply(_ committed: Committed) async -> AppliedState {
         let revision = committed.configuration.revision
-        do {
-            try await reloader.reloadContentBlocker()
-            return record(revision: revision) { _ in
-                try? storage.write(committed.compiledRules, to: storage.lastKnownGoodURL)
-                return AppliedState(status: .applied, appliedRevision: revision, attemptedRevision: revision, message: nil, updatedAt: now())
-            }
-        } catch {
-            let reason = error.localizedDescription
-            let restored: Bool = (try? storage.withLock {
-                // より新しい候補が書かれていれば、それを巻き戻さない。
-                guard isLatest(revision) else { return false }
-                let fallback = (try? storage.read(storage.lastKnownGoodURL)) ?? RuleCompiler.placeholderData
-                try storage.write(fallback, to: storage.activeRulesURL)
-                return true
-            }) ?? false
+        var lastError: String?
 
-            var recovered = false
-            if restored {
-                recovered = (try? await reloader.reloadContentBlocker()) != nil
+        // 同じリビジョンの候補ルールを他のプロセスが巻き戻していた場合に備え、1 回だけやり直す。
+        for _ in 0..<2 {
+            do {
+                try await reloader.reloadContentBlocker()
+            } catch {
+                lastError = error.localizedDescription
+                break
             }
-            return record(revision: revision) { previous in
-                AppliedState(
-                    status: recovered ? .failed : .unknown,
-                    appliedRevision: recovered ? previous?.appliedRevision : nil,
-                    attemptedRevision: revision,
-                    message: reason,
-                    updatedAt: now()
+
+            enum Check { case recorded(AppliedState), superseded, rewritten, failed(String) }
+            let check: Check = (try? storage.withLock { () -> Check in
+                let active = try storage.read(storage.activeRulesURL)
+                if active == committed.compiledRules {
+                    do {
+                        try storage.write(committed.compiledRules, to: storage.lastKnownGoodURL)
+                    } catch {
+                        return .failed("適用したルールの控えを保存できませんでした。")
+                    }
+                    return .recorded(recordLocked(revision: revision) { _ in
+                        AppliedState(status: .applied, appliedRevision: revision, attemptedRevision: revision, message: nil, updatedAt: now())
+                    })
+                }
+                // より新しい設定が保存されていれば、その適用に任せる。
+                guard isLatest(revision) else { return .superseded }
+                try storage.write(committed.compiledRules, to: storage.activeRulesURL)
+                return .rewritten
+            }) ?? .failed("適用結果を確認できませんでした。")
+
+            switch check {
+            case .recorded(let state):
+                return state
+            case .superseded:
+                return loadAppliedState() ?? AppliedState(
+                    status: .unknown, appliedRevision: nil, attemptedRevision: revision,
+                    message: "より新しい設定が保存されています。", updatedAt: now()
                 )
+            case .rewritten:
+                lastError = "反映の途中でルールが書き換えられました。"
+                continue
+            case .failed(let message):
+                return record(revision: revision) { _ in
+                    AppliedState(status: .unknown, appliedRevision: nil, attemptedRevision: revision, message: message, updatedAt: now())
+                }
             }
+        }
+
+        let reason = lastError ?? "Safari に反映できませんでした。"
+        enum Restore { case restored, skipped, unreadable }
+        let restore: Restore = (try? storage.withLock { () -> Restore in
+            // 候補ルールがこの適用のものでなければ（より新しい候補など）、巻き戻さない。
+            guard try storage.read(storage.activeRulesURL) == committed.compiledRules else { return .skipped }
+            let fallback: Data
+            do {
+                fallback = try storage.read(storage.lastKnownGoodURL) ?? RuleCompiler.placeholderData
+            } catch {
+                // 控えを読めないときに「何も遮断しない」ルールで置き換えない。
+                return .unreadable
+            }
+            try storage.write(fallback, to: storage.activeRulesURL)
+            return .restored
+        }) ?? .unreadable
+
+        var recovered = false
+        if restore == .restored {
+            recovered = (try? await reloader.reloadContentBlocker()) != nil
+        }
+        return record(revision: revision) { previous in
+            AppliedState(
+                status: recovered ? .failed : .unknown,
+                appliedRevision: recovered ? previous?.appliedRevision : nil,
+                attemptedRevision: revision,
+                message: reason,
+                updatedAt: now()
+            )
         }
     }
 
@@ -178,14 +266,23 @@ struct RulePipeline: Sendable {
 
     /// より新しいリビジョンの結果がすでに記録されている場合は上書きしない。
     private func record(revision: Int, _ make: (AppliedState?) -> AppliedState) -> AppliedState {
-        let result: AppliedState? = try? storage.withLock {
-            let previous = loadAppliedState()
-            if let previous, previous.attemptedRevision > revision { return previous }
-            let encoded = try SharedStorage.encoder.encode(make(previous))
-            try storage.write(encoded, to: storage.appliedStateURL)
-            return try SharedStorage.decoder.decode(AppliedState.self, from: encoded)
-        }
-        return result ?? AppliedState(
+        let result: AppliedState? = try? storage.withLock { recordLocked(revision: revision, make) }
+        return result ?? unsavedState(revision: revision)
+    }
+
+    /// ロックを取得済みの状態で呼ぶ。
+    private func recordLocked(revision: Int, _ make: (AppliedState?) -> AppliedState) -> AppliedState {
+        let previous = loadAppliedState()
+        if let previous, previous.attemptedRevision > revision { return previous }
+        guard let encoded = try? SharedStorage.encoder.encode(make(previous)),
+              (try? storage.write(encoded, to: storage.appliedStateURL)) != nil,
+              let saved = try? SharedStorage.decoder.decode(AppliedState.self, from: encoded)
+        else { return unsavedState(revision: revision) }
+        return saved
+    }
+
+    private func unsavedState(revision: Int) -> AppliedState {
+        AppliedState(
             status: .unknown,
             appliedRevision: nil,
             attemptedRevision: revision,

@@ -12,10 +12,11 @@ struct ExtensionMessageRouter: Sendable {
         guard let body = message as? [String: Any], let type = body["type"] as? String else {
             return failure("invalid-message", "メッセージの形式が不正です。")
         }
-        recordContact()
-
         switch type {
         case "getConfiguration":
+            // Content Script（サイトの許可がないと動かない）からの同期だけが、ページのホスト名を伴う。
+            // addRule の host は追加するルールの値なので、動作確認には使わない。
+            recordContact(host: body["host"] as? String)
             return configurationResponse()
         case "addRule":
             return await addRule(body)
@@ -30,12 +31,14 @@ struct ExtensionMessageRouter: Sendable {
         switch pipeline.loadConfiguration() {
         case .loaded(let loaded): configuration = loaded
         case .missing: configuration = .empty
-        case .corrupted: return failure("corrupted", "設定を読み込めません。アプリを開いて確認してください。")
-        case .unsupportedSchema: return failure("unsupported-schema", "アプリを更新してください。")
+        case .unreadable, .corrupted:
+            return failure("corrupted", "ルールを読み込めません。Short Blocker アプリを開いて確認してください。")
+        case .unsupportedSchema: return failure("unsupported-schema", "Short Blocker アプリを更新してください。")
         }
 
         var response: [String: Any] = [
             "ok": true,
+            "ruleCount": configuration.rules.count,
             "configuration": [
                 "revision": configuration.revision,
                 "isEnabled": configuration.isEnabled,
@@ -46,6 +49,7 @@ struct ExtensionMessageRouter: Sendable {
                         "includeSubdomains": rule.includeSubdomains,
                         "path": rule.path,
                         "match": rule.match.rawValue,
+                        "caseInsensitivePath": rule.caseInsensitivePath,
                     ] as [String: Any]
                 },
                 "enabledAdapters": configuration.activeAdapters,
@@ -92,8 +96,22 @@ struct ExtensionMessageRouter: Sendable {
         ]
     }
 
-    private func recordContact() {
-        try? pipeline.storage.writeJSON(ExtensionContact(lastContactAt: now()), to: pipeline.storage.extensionContactURL)
+    /// 対応サイトのページから通信があったことを記録する。
+    /// 閲覧の細かい時刻を残さないよう、前回の記録から 1 時間以内なら書き換えない。
+    private func recordContact(host: String?) {
+        guard let host, host.utf8.count <= 253, let site = SupportedSites.site(forHost: host) else { return }
+        let storage = pipeline.storage
+        let timestamp = now()
+        _ = try? storage.withLock {
+            var contact = storage.readJSON(ExtensionContact.self, from: storage.extensionContactURL) ?? ExtensionContact()
+            if let previous = contact.sites[site],
+               timestamp.timeIntervalSince(previous) < ExtensionContact.minimumUpdateInterval,
+               timestamp >= previous {
+                return
+            }
+            contact.sites[site] = timestamp
+            try storage.writeJSON(contact, to: storage.extensionContactURL)
+        }
     }
 
     private func failure(_ code: String, _ message: String) -> [String: Any] {

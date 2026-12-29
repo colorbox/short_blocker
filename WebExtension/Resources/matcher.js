@@ -10,6 +10,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
+  // アプリ側の上限（RuleValidator.maxRules = 500）以上であること。
   const MAX_RULES = 2000;
   const MAX_STRING = 2048;
 
@@ -36,10 +37,13 @@
     return rule.includeSubdomains === true && hostname.endsWith("." + rule.host);
   }
 
-  function pathMatches(rule, pathname) {
-    if (rule.match === "exact") return pathname === rule.path;
-    if (rule.path === "/") return true;
-    return pathname === rule.path || pathname.startsWith(rule.path + "/");
+  function pathMatches(rule, rawPathname) {
+    const insensitive = rule.caseInsensitivePath === true;
+    const path = insensitive ? rule.path.toLowerCase() : rule.path;
+    const pathname = insensitive ? rawPathname.toLowerCase() : rawPathname;
+    if (rule.match === "exact") return pathname === path;
+    if (path === "/") return true;
+    return pathname === path || pathname.startsWith(path + "/");
   }
 
   // 非標準ポートの URL はルールの対象外（一致しない）。
@@ -83,6 +87,7 @@
         includeSubdomains: rule.includeSubdomains === true,
         path: rule.path,
         match: rule.match,
+        caseInsensitivePath: rule.caseInsensitivePath === true,
       });
     }
 

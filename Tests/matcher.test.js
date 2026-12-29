@@ -1,5 +1,5 @@
 // matcher.js のテスト。Swift 側と同じフィクスチャを使う（仕様書 T19）。
-// 実行: node --test Tests/
+// 実行: node --test Tests/*.test.js
 "use strict";
 
 const test = require("node:test");
@@ -45,7 +45,7 @@ test("sanitizeConfiguration は必要な項目だけを取り出す", () => {
   assert.deepEqual(sanitized, {
     revision: 3,
     isEnabled: true,
-    rules: [{ host: "youtube.com", includeSubdomains: true, path: "/shorts", match: "subtree" }],
+    rules: [{ host: "youtube.com", includeSubdomains: true, path: "/shorts", match: "subtree", caseInsensitivePath: false }],
     enabledAdapters: ["youtube"],
   });
 });

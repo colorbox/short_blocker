@@ -88,4 +88,47 @@ final class RuleValidatorTests: XCTestCase {
         XCTAssertEqual(normalized.rules.map(\.host), ["youtube.com", "youtube.com"])
         XCTAssertEqual(normalized.rules.map(\.path), ["/shorts", "/shorts"])
     }
+
+    func testLengthLimits() throws {
+        let label = String(repeating: "a", count: 63)
+        XCTAssertNoThrow(try RuleValidator.normalizeHost("\(label).com").get())
+        XCTAssertThrowsError(try RuleValidator.normalizeHost("a\(label).com").get(), "ラベルは 63 文字まで")
+        let long = Array(repeating: label, count: 4).joined(separator: ".")
+        XCTAssertThrowsError(try RuleValidator.normalizeHost(long).get(), "全体は 253 文字まで")
+
+        let fits = "/" + String(repeating: "a", count: RuleValidator.maxPathLength - 1)
+        XCTAssertNoThrow(try RuleValidator.normalizePath(fits, match: .exact).get())
+        XCTAssertThrowsError(try RuleValidator.normalizePath(fits + "a", match: .exact).get())
+
+        var rule = BlockingRule(host: "example.com", path: "/a")
+        rule.name = "  " + String(repeating: "名", count: 300)
+        XCTAssertEqual(try RuleValidator.normalized(rule).name.count, RuleValidator.maxNameLength)
+    }
+
+    func testDotlessAndNumericHostsAreRejected() {
+        for host in ["localhost", "com", "1.2.3", "0x7f.1", "127.1"] {
+            guard case .failure = RuleValidator.normalizeHost(host) else {
+                XCTFail("受理されてしまった: \(host)")
+                continue
+            }
+        }
+    }
+
+    func testConfigurationLimits() throws {
+        var configuration = RuleConfiguration.empty
+        configuration.enabledAdapters = ["youtube", "youtube", " ", "x"]
+        XCTAssertEqual(try RuleValidator.normalized(configuration).enabledAdapters, ["youtube", "x"], "重複と空を除く")
+
+        configuration.rules = (0..<RuleValidator.maxRules).map { BlockingRule(host: "site\($0).example", path: "/p") }
+        XCTAssertNoThrow(try RuleValidator.normalized(configuration))
+        configuration.rules.append(BlockingRule(host: "one-more.example", path: "/p"))
+        XCTAssertThrowsError(try RuleValidator.normalized(configuration), "ルール数の上限")
+    }
+
+    func testExtractAcceptsURLsWithoutScheme() throws {
+        // 「youtube.com:443/shorts」のような入力を、スキーム名と取り違えない。
+        let extracted = try RuleValidator.extract(fromURL: "youtube.com:443/shorts/abc").get()
+        XCTAssertEqual(extracted.host, "youtube.com")
+        XCTAssertEqual(extracted.path, "/shorts/abc")
+    }
 }

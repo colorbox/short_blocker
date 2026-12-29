@@ -18,7 +18,7 @@ struct SharedStorage: Sendable {
             case .appGroupUnavailable(let identifier):
                 return "App Group（\(identifier)）を利用できません。署名と Capability の設定を確認してください。"
             case .lockFailed:
-                return "共有領域のロックに失敗しました。"
+                return "ほかの処理が設定を書き込み中のため、変更できませんでした。少し待ってからもう一度お試しください。"
             }
         }
     }
@@ -42,7 +42,11 @@ struct SharedStorage: Sendable {
     }
 
     var configurationURL: URL { baseURL.appendingPathComponent("configuration.json") }
-    var corruptedConfigurationURL: URL { baseURL.appendingPathComponent("configuration.corrupt.json") }
+    /// 初期化のたびに別名で退避し、前回の退避を上書きしない。
+    func corruptedConfigurationURL(at date: Date) -> URL {
+        let stamp = Int(date.timeIntervalSince1970)
+        return baseURL.appendingPathComponent("configuration.corrupt-\(stamp).json")
+    }
     var appliedStateURL: URL { baseURL.appendingPathComponent("applied-state.json") }
     var extensionContactURL: URL { baseURL.appendingPathComponent("extension-contact.json") }
     var rulesDirectoryURL: URL { baseURL.appendingPathComponent("rules", isDirectory: true) }
@@ -87,13 +91,34 @@ struct SharedStorage: Sendable {
         try write(Self.encoder.encode(value), to: url)
     }
 
+    /// Content Blocker が Safari に渡すファイルを選ぶ。
+    /// 候補ルール → 直近の正常なルール → 同梱の既定ルール、の順で最初に構造が正しいものを返す。
+    func firstValidRulesURL(fallback: URL) -> URL {
+        for candidate in [activeRulesURL, lastKnownGoodURL] {
+            if let data = try? read(candidate), (try? RuleCompiler.validateStructure(data)) != nil {
+                return candidate
+            }
+        }
+        return fallback
+    }
+
     /// アプリと拡張機能の間で書き込みを直列化するためのプロセス間ロック。
     func withLock<T>(_ body: () throws -> T) throws -> T {
         try FileManager.default.createDirectory(at: baseURL, withIntermediateDirectories: true)
         let descriptor = open(lockURL.path, O_CREAT | O_RDWR, 0o644)
         guard descriptor >= 0 else { throw StorageError.lockFailed }
         defer { close(descriptor) }
-        guard flock(descriptor, LOCK_EX) == 0 else { throw StorageError.lockFailed }
+        // 呼び出し元（画面のスレッドを含む）を無期限に待たせない。短い間隔で 2 秒まで再試行する。
+        var acquired = false
+        for _ in 0..<100 {
+            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 {
+                acquired = true
+                break
+            }
+            guard errno == EWOULDBLOCK || errno == EINTR else { break }
+            usleep(20_000)
+        }
+        guard acquired else { throw StorageError.lockFailed }
         defer { flock(descriptor, LOCK_UN) }
         return try body()
     }

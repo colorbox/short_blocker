@@ -18,6 +18,8 @@ struct BlockingRule: Codable, Identifiable, Equatable, Sendable {
     /// 先頭が `/` の正規化済みパス。
     var path: String
     var match: PathMatch
+    /// パスの大文字・小文字を区別しない（Reddit の /r/All のように、サイト側が区別しない場合のため）。
+    var caseInsensitivePath: Bool
     var isEnabled: Bool
     /// プリセット由来のルールであれば、その識別子。
     var presetID: String?
@@ -31,6 +33,7 @@ struct BlockingRule: Codable, Identifiable, Equatable, Sendable {
         includeSubdomains: Bool = true,
         path: String,
         match: PathMatch = .subtree,
+        caseInsensitivePath: Bool = false,
         isEnabled: Bool = true,
         presetID: String? = nil,
         createdAt: Date = Date(),
@@ -42,10 +45,27 @@ struct BlockingRule: Codable, Identifiable, Equatable, Sendable {
         self.includeSubdomains = includeSubdomains
         self.path = path
         self.match = match
+        self.caseInsensitivePath = caseInsensitivePath
         self.isEnabled = isEnabled
         self.presetID = presetID
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+    }
+
+    /// `caseInsensitivePath` は後から追加した項目なので、保存済みの設定にない場合は false とする。
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        host = try container.decode(String.self, forKey: .host)
+        includeSubdomains = try container.decode(Bool.self, forKey: .includeSubdomains)
+        path = try container.decode(String.self, forKey: .path)
+        match = try container.decode(PathMatch.self, forKey: .match)
+        caseInsensitivePath = try container.decodeIfPresent(Bool.self, forKey: .caseInsensitivePath) ?? false
+        isEnabled = try container.decode(Bool.self, forKey: .isEnabled)
+        presetID = try container.decodeIfPresent(String.self, forKey: .presetID)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
     }
 
     /// 論理的に同じ条件（ホスト・パス・一致方式）を指すかどうか。
@@ -114,8 +134,43 @@ struct AppliedState: Codable, Equatable, Sendable {
     var updatedAt: Date
 }
 
-/// Web Extension から Native Handler へ最後に通信があった時刻（extension-contact.json）。
-/// iOS にはアプリから Web Extension の有効状態を問い合わせる API がないため、これを目安として表示する。
+/// Web Extension がサイト上で動いたことの記録（extension-contact.json）。
+/// iOS にはアプリから Web Extension の有効状態やサイトごとの許可を問い合わせる API がないため、
+/// 「そのサイトのページから通信があった時刻」を目安として表示する。
 struct ExtensionContact: Codable, Equatable, Sendable {
-    var lastContactAt: Date
+    /// この時間より古い記録は「未確認」として扱う。
+    static let validity: TimeInterval = 7 * 24 * 60 * 60
+    /// 記録を更新する最小間隔。閲覧のたびに時刻を書き換えない。
+    static let minimumUpdateInterval: TimeInterval = 60 * 60
+
+    /// 対応サイト（`SupportedSites`）ごとの、最後に確認できた時刻。
+    var sites: [String: Date]
+
+    init(sites: [String: Date] = [:]) {
+        self.sites = sites
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sites = try container.decodeIfPresent([String: Date].self, forKey: .sites) ?? [:]
+    }
+
+    func isConfirmed(site: String, now: Date = Date()) -> Bool {
+        guard let date = sites[site] else { return false }
+        return now.timeIntervalSince(date) < Self.validity
+    }
+}
+
+/// Web Extension が動作するサイト。manifest.json の matches / host_permissions と一致させる
+/// （Tests/manifest.test.js で確認する）。
+enum SupportedSites {
+    static let hosts = ["youtube.com", "instagram.com", "facebook.com", "x.com", "twitter.com", "reddit.com"]
+
+    /// ホスト名が属する対応サイト。対象外なら nil。
+    /// twitter.com は x.com へ転送されるため、動作確認の単位としては x.com にまとめる。
+    static func site(forHost host: String) -> String? {
+        let lowered = host.lowercased()
+        guard let matched = hosts.first(where: { lowered == $0 || lowered.hasSuffix("." + $0) }) else { return nil }
+        return matched == "twitter.com" ? "x.com" : matched
+    }
 }

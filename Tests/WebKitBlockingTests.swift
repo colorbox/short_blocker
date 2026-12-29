@@ -18,6 +18,7 @@ final class WebKitBlockingTests: XCTestCase {
         ]
         let ruleStore = try XCTUnwrap(WKContentRuleListStore.default())
         var checked = 0
+        var expected = 0
 
         for (index, group) in try MatchingFixtures.load().groups.enumerated() {
             var configuration = RuleConfiguration.empty
@@ -34,9 +35,10 @@ final class WebKitBlockingTests: XCTestCase {
             let probe = NavigationProbe()
             webView.navigationDelegate = probe
 
-            for testCase in group.cases {
-                // http(s) 以外はルールの対象外であり、ページ遷移としても試さない。
-                guard testCase.url.lowercased().hasPrefix("http") else { continue }
+            // http(s) 以外はルールの対象外であり、ページ遷移としても試さない。
+            let cases = group.cases.filter { $0.url.lowercased().hasPrefix("http") }
+            expected += cases.count
+            for testCase in cases {
                 let outcome = await probe.navigate(to: testCase.url, in: webView)
                 switch outcome {
                 case .blocked:
@@ -44,13 +46,15 @@ final class WebKitBlockingTests: XCTestCase {
                 case .notBlocked:
                     XCTAssertFalse(testCase.expectsBlock, "WebKit が遮断しなかった: \(group.name): \(testCase.url)")
                 case .timedOut:
-                    XCTFail("判定できなかった: \(testCase.url)")
+                    // 1 件でも判定できなければ環境の問題なので、残りを待たずに終える。
+                    return XCTFail("判定できなかった: \(testCase.url)")
                 }
                 checked += 1
             }
             try await ruleStore.removeContentRuleList(forIdentifier: identifier)
         }
-        XCTAssertGreaterThan(checked, 60, "ほとんどのケースを WebKit で確認できていること")
+        XCTAssertEqual(checked, expected, "http(s) のケースをすべて WebKit で確認できていること")
+        XCTAssertGreaterThan(checked, 60)
     }
 }
 

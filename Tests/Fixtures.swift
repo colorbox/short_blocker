@@ -9,6 +9,7 @@ struct MatchingFixtures: Decodable {
             let includeSubdomains: Bool
             let path: String
             let match: PathMatch
+            let caseInsensitivePath: Bool?
         }
 
         struct Case: Decodable {
@@ -23,7 +24,7 @@ struct MatchingFixtures: Decodable {
         let cases: [Case]
 
         var blockingRule: BlockingRule {
-            BlockingRule(host: rule.host, includeSubdomains: rule.includeSubdomains, path: rule.path, match: rule.match)
+            BlockingRule(host: rule.host, includeSubdomains: rule.includeSubdomains, path: rule.path, match: rule.match, caseInsensitivePath: rule.caseInsensitivePath ?? false)
         }
     }
 

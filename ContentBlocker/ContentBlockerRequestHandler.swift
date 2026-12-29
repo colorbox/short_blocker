@@ -10,16 +10,11 @@ final class ContentBlockerRequestHandler: NSObject, NSExtensionRequestHandling {
         context.completeRequest(returningItems: [item], completionHandler: nil)
     }
 
-    /// active.json → last-known-good.json → 同梱の空ルール、の順で最初に使えるものを選ぶ。
+    /// 共有領域のルール、なければ同梱の既定ルール（何も遮断しない）を返す。
     private func rulesURL() -> URL {
+        // blockerList.json はこの拡張機能に必ず同梱している（project.yml のリソース）。
         let bundled = Bundle.main.url(forResource: "blockerList", withExtension: "json")!
         guard let storage = try? SharedStorage.appGroup() else { return bundled }
-
-        for candidate in [storage.activeRulesURL, storage.lastKnownGoodURL] {
-            if let data = try? storage.read(candidate), (try? RuleCompiler.validateStructure(data)) != nil {
-                return candidate
-            }
-        }
-        return bundled
+        return storage.firstValidRulesURL(fallback: bundled)
     }
 }

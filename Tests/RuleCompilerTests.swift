@@ -10,8 +10,8 @@ final class RuleCompilerTests: XCTestCase {
         ])
 
         XCTAssertEqual(try RuleCompiler.urlFilters(for: youtubeShortsRule), [
-            #"^https?://([^/?#]*@)?([a-z0-9-]+\.)*youtube\.com/shorts$"#,
-            #"^https?://([^/?#]*@)?([a-z0-9-]+\.)*youtube\.com/shorts[/?#]"#,
+            #"^https?://([^/?#]*@)?([^/?#@:]+\.)?youtube\.com/shorts$"#,
+            #"^https?://([^/?#]*@)?([^/?#@:]+\.)?youtube\.com/shorts[/?#]"#,
         ])
 
         let exactPath = BlockingRule(host: "example.com", includeSubdomains: false, path: "/feed", match: .exact)
@@ -74,7 +74,11 @@ final class RuleCompilerTests: XCTestCase {
     /// 生成した正規表現が、判定器と同じ結果になること（一般的な正規表現エンジンでの確認）。
     func testFiltersAgreeWithSharedFixtures() throws {
         for group in try MatchingFixtures.load().groups {
-            let expressions = try RuleCompiler.urlFilters(for: group.blockingRule).map { try NSRegularExpression(pattern: $0) }
+            // この確認が示すのは「コンパイラと判定器が同じ結果になること」まで。
+            // WebKit が実際にそのとおり遮断することは WebKitBlockingTests で確認する。
+            let rule = group.blockingRule
+            let options: NSRegularExpression.Options = rule.caseInsensitivePath ? [.caseInsensitive] : []
+            let expressions = try RuleCompiler.urlFilters(for: rule).map { try NSRegularExpression(pattern: $0, options: options) }
             for testCase in group.cases {
                 guard let canonical = canonicalURLString(testCase.url) else {
                     XCTAssertFalse(testCase.expectsBlock, "解釈できない URL は ALLOW のはず: \(testCase.url)")
