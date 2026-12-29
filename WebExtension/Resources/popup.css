@@ -91,3 +91,10 @@ button:disabled {
 .app-link {
   font-size: 0.9rem;
 }
+
+.note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6e6e73;
+}

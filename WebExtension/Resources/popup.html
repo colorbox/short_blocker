@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PathBlock</title>
+  <title>ShortBlock</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <main>
-    <h1>PathBlock</h1>
+    <h1>ShortBlock</h1>
     <p id="sync-status" class="status" role="status"></p>
 
     <section id="add-section" hidden>
@@ -28,7 +28,9 @@
 
     <p id="unsupported" class="status" hidden>このページの URL は取得できないか、ルールの対象外です。</p>
 
-    <a class="app-link" href="pathblock://open">アプリでルールを管理</a>
+    <p class="note">Safari の設定にあるサイトごとの「許可」は、この機能拡張がそのサイトで動作することへの許可です。「確認」や「拒否」のままでは、サイト内のリンクから開いたページをブロックできません。</p>
+
+    <a class="app-link" href="shortblock://open">アプリでルールを管理</a>
   </main>
   <script src="matcher.js"></script>
   <script src="popup.js"></script>

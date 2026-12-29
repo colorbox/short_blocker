@@ -1,8 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "PathBlock SPA ガード",
-  "description": "ページを読み込み直さずに切り替わる画面（SPA）でも、PathBlock のルールに一致する URL から離脱します。",
+  "name": "ShortBlock SPA ガード",
+  "description": "サイト内のリンクから開いたページもブロックします。下のサイト一覧の「許可」は、この機能拡張がそのサイトで動くことへの許可です。ブロックしたいサイトを「許可」にしてください（「拒否」ではブロックできません）。",
   "version": "0.1.0",
+  "icons": {
+    "48": "icon-48.png",
+    "96": "icon-96.png",
+    "128": "icon-128.png",
+    "256": "icon-256.png",
+    "512": "icon-512.png"
+  },
   "background": {
     "scripts": ["matcher.js", "background.js"],
     "persistent": false
@@ -14,6 +21,7 @@
         "*://*.x.com/*",
         "*://*.twitter.com/*",
         "*://*.instagram.com/*",
+        "*://*.facebook.com/*",
         "*://*.reddit.com/*"
       ],
       "js": ["matcher.js", "adapters/youtube.js", "content.js"],
@@ -21,7 +29,7 @@
     }
   ],
   "action": {
-    "default_title": "PathBlock",
+    "default_title": "ShortBlock",
     "default_popup": "popup.html"
   },
   "permissions": ["nativeMessaging", "storage", "activeTab"],
@@ -30,6 +38,7 @@
     "*://*.x.com/*",
     "*://*.twitter.com/*",
     "*://*.instagram.com/*",
+    "*://*.facebook.com/*",
     "*://*.reddit.com/*"
   ]
 }

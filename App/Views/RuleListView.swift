@@ -44,7 +44,7 @@ struct RuleListView: View {
                 }
             }
         }
-        .navigationTitle("PathBlock")
+        .navigationTitle("ShortBlock")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Menu {
@@ -88,12 +88,14 @@ struct RuleListView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("ルールはまだありません")
                     .font(.headline)
-                Text("サイト全体ではなく、/shorts のような特定のパスだけを Safari でブロックできます。")
+                Text("YouTube ショートなどのショート動画を Safari でブロックします。サイト全体ではなく、/shorts のような特定のパスだけを止めます。")
                     .foregroundStyle(.secondary)
-                Button("YouTube Shorts をブロック") {
+                Button("YouTube ショートをブロック") {
                     attempt { try store.addPreset(.youtubeShorts) }
                 }
                 .buttonStyle(.borderedProminent)
+                Button("ほかのプリセットを見る") { showsPresets = true }
+                    .buttonStyle(.bordered)
                 Button("URL からルールを追加") { editorDraft = RuleDraft() }
                     .buttonStyle(.bordered)
             }
@@ -201,7 +203,7 @@ private struct StatusSection: View {
         case false?:
             StatusRow(
                 title: "基本ブロック",
-                detail: "コンテンツブロッカーが無効です。「設定」>「アプリ」>「Safari」>「機能拡張」で「PathBlock ブロッカー」をオンにしてください。",
+                detail: "コンテンツブロッカーが無効です。「設定」>「アプリ」>「Safari」>「機能拡張」で「ShortBlock」をオンにしてください。",
                 symbol: "exclamationmark.triangle.fill",
                 tint: .orange
             )
@@ -258,16 +260,16 @@ private struct StatusSection: View {
             if let date = store.extensionLastContact {
                 StatusRow(
                     title: "ページ内遷移への対応",
-                    detail: "Web 機能拡張「PathBlock SPA ガード」から \(date.formatted(.relative(presentation: .named))) に応答がありました。現在も有効かどうかは Safari の設定で確認してください。",
+                    detail: "Web 機能拡張「ShortBlock SPA ガード」から \(date.formatted(.relative(presentation: .named))) に応答がありました。現在も有効かどうかは Safari の設定で確認してください。",
                     symbol: "checkmark.circle",
                     tint: .green
                 )
             } else {
                 StatusRow(
                     title: "ページ内遷移への対応",
-                    detail: "未確認です。Web 機能拡張を有効にして対応サイトを開くと確認されます。無効でも基本ブロックは働きますが、ページを読み込み直さない画面切り替えには対応できません。",
-                    symbol: "circle.dashed",
-                    tint: .secondary
+                    detail: "未確認です。このままでは、YouTube のトップページからショートを開くような、サイト内のリンクからの移動はブロックされません。Safari の機能拡張で「ShortBlock SPA ガード」をオンにし、youtube.com などを「許可」にしてください。この「許可」は、ShortBlock がそのサイトで動作することへの許可です（メニューの「設定ガイド」参照）。",
+                    symbol: "exclamationmark.triangle.fill",
+                    tint: .orange
                 )
             }
         }

@@ -55,18 +55,18 @@ struct Preset: Identifiable, Sendable {
 extension Preset {
     static let youtubeShorts = Preset(
         id: "youtube-shorts",
-        title: "YouTube Shorts",
-        summary: "Shorts の閲覧画面だけを遮断します。通常動画・検索・登録チャンネルはそのまま使えます。",
+        title: "YouTube ショート",
+        summary: "ショート（Shorts）の閲覧画面だけを遮断します。通常動画・検索・登録チャンネルはそのまま使えます。",
         blockedDescription: ["youtube.com とサブドメイン（www / m など）の /shorts 以下"],
         notes: [
-            "Shorts の動画が通常の再生画面（/watch?v=...）で開かれた場合は、URL だけでは区別できないため遮断されません。",
+            "ショートの動画が通常の再生画面（/watch?v=...）で開かれた場合は、URL だけでは区別できないため遮断されません。",
             "YouTube 公式アプリには作用しません。",
         ],
         templates: [
-            .init(presetID: "youtube-shorts/shorts", name: "YouTube Shorts", host: "youtube.com", path: "/shorts"),
+            .init(presetID: "youtube-shorts/shorts", name: "YouTube ショート", host: "youtube.com", path: "/shorts"),
         ],
         adapterID: "youtube",
-        adapterDescription: "Shorts タブ、ホームの Shorts 棚、検索結果・関連動画の Shorts へのリンクを非表示にします（Web 機能拡張が必要）。"
+        adapterDescription: "ショートのタブ、ホームのショート棚、検索結果・関連動画のショートへのリンクを非表示にします（Web 機能拡張が必要）。"
     )
 
     static let xExplore = Preset(
@@ -85,12 +85,58 @@ extension Preset {
 
     static let instagramReels = Preset(
         id: "instagram-reels",
-        title: "Instagram リール・発見",
-        summary: "リールと発見タブだけを遮断します。",
-        blockedDescription: ["instagram.com とサブドメインの /reels 以下", "instagram.com とサブドメインの /explore 以下"],
-        notes: ["個別のリール（/reel/...）は対象に含めていません。必要ならルールを追加してください。"],
+        title: "Instagram リール",
+        summary: "リールだけを遮断します。フィード・ストーリーズ・DM はそのまま使えます。",
+        blockedDescription: [
+            "instagram.com とサブドメインの /reels 以下（リールのタブ）",
+            "instagram.com とサブドメインの /reel 以下（個別のリール）",
+        ],
+        notes: ["フィードに流れてくるリールは、URL が変わらないため遮断されません。"],
         templates: [
             .init(presetID: "instagram-reels/reels", name: "Instagram リール", host: "instagram.com", path: "/reels"),
+            .init(presetID: "instagram-reels/reel", name: "Instagram リール（個別）", host: "instagram.com", path: "/reel"),
+        ],
+        adapterID: nil,
+        adapterDescription: nil
+    )
+
+    static let facebookReels = Preset(
+        id: "facebook-reels",
+        title: "Facebook リール",
+        summary: "リールだけを遮断します。フィードやグループはそのまま使えます。",
+        blockedDescription: [
+            "facebook.com とサブドメインの /reel 以下",
+            "facebook.com とサブドメインの /reels 以下",
+        ],
+        notes: ["フィードに流れてくるリールは、URL が変わらないため遮断されません。"],
+        templates: [
+            .init(presetID: "facebook-reels/reel", name: "Facebook リール", host: "facebook.com", path: "/reel"),
+            .init(presetID: "facebook-reels/reels", name: "Facebook リール（一覧）", host: "facebook.com", path: "/reels"),
+        ],
+        adapterID: nil,
+        adapterDescription: nil
+    )
+
+    static let tiktok = Preset(
+        id: "tiktok",
+        title: "TikTok（サイト全体）",
+        summary: "サイト全体がショート動画のため、tiktok.com をまるごと遮断します。",
+        blockedDescription: ["tiktok.com とサブドメインのすべてのページ"],
+        notes: ["TikTok 公式アプリには作用しません。"],
+        templates: [
+            .init(presetID: "tiktok/all", name: "TikTok", host: "tiktok.com", path: "/"),
+        ],
+        adapterID: nil,
+        adapterDescription: nil
+    )
+
+    static let instagramExplore = Preset(
+        id: "instagram-explore",
+        title: "Instagram の発見タブ",
+        summary: "おすすめが並ぶ発見タブだけを遮断します。",
+        blockedDescription: ["instagram.com とサブドメインの /explore 以下"],
+        notes: [],
+        templates: [
             .init(presetID: "instagram-reels/explore", name: "Instagram 発見", host: "instagram.com", path: "/explore"),
         ],
         adapterID: nil,
@@ -111,5 +157,6 @@ extension Preset {
         adapterDescription: nil
     )
 
-    static let all: [Preset] = [.youtubeShorts, .xExplore, .instagramReels, .redditFeeds]
+    /// ショート動画を先に、そのほかのおすすめフィードを後に並べる。
+    static let all: [Preset] = [.youtubeShorts, .instagramReels, .facebookReels, .tiktok, .instagramExplore, .xExplore, .redditFeeds]
 }

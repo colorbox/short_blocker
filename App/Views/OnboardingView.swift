@@ -9,13 +9,13 @@ struct OnboardingView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("PathBlock は、サイト全体ではなく特定のパス（例: YouTube の /shorts）だけを Safari でブロックします。利用には Safari の機能拡張を有効にする必要があります。")
+                    Text("ShortBlock は、YouTube ショートなどのショート動画を Safari でブロックします。サイト全体ではなく特定のパス（例: youtube.com の /shorts）だけを止めるので、通常の動画はそのまま見られます。利用には Safari の機能拡張を有効にする必要があります。")
                 }
 
                 Section {
                     Step(number: 1, text: "「設定」アプリを開く")
                     Step(number: 2, text: "「アプリ」>「Safari」>「機能拡張」を開く")
-                    Step(number: 3, text: "「PathBlock ブロッカー」をオンにする")
+                    Step(number: 3, text: "「ShortBlock」をオンにする")
                     switch store.contentBlockerEnabled {
                     case true?:
                         Label("有効になっています", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
@@ -31,12 +31,12 @@ struct OnboardingView: View {
                 }
 
                 Section {
-                    Step(number: 1, text: "同じ「機能拡張」の画面で「PathBlock SPA ガード」をオンにする")
-                    Step(number: 2, text: "アクセスを許可する Web サイトとして youtube.com などの対応サイトを「許可」にする")
+                    Step(number: 1, text: "同じ「機能拡張」の画面で「ShortBlock SPA ガード」を開き、「機能拡張を許可」をオンにする")
+                    Step(number: 2, text: "その下に並ぶ youtube.com などの対応サイトを、「確認」から「許可」に変える（ShortBlock がそのサイトで動作することへの許可）")
                 } header: {
-                    Text("ページ内遷移への対応（任意）")
+                    Text("サイト内のリンクからの移動もブロックする（YouTube などでは必要）")
                 } footer: {
-                    Text("YouTube のように、ページを読み込み直さずに画面が切り替わるサイトで、ブロック対象の画面から元のページへ戻します。対応サイトは YouTube、X、Instagram、Reddit です。有効にしなくても基本ブロックは機能します。")
+                    Text("YouTube のようなサイトは、ページを読み込み直さずに画面を切り替えます。この設定をしないと、YouTube のトップページからショートを開いた場合などはブロックされません。ここでの「許可」は、サイトの閲覧を許可する意味ではなく、ShortBlock がそのサイトで動作することへの許可です。「確認」や「拒否」のままではブロックできません。対応サイトは YouTube、Instagram、Facebook、X、Reddit です。")
                 }
 
                 Section("知っておいてほしいこと") {
