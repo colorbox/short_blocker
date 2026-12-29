@@ -82,7 +82,7 @@ platform :ios do
   lane :register do |options|
     apple_id = options[:apple_id] || ENV["FASTLANE_USER"] || UI.user_error!("apple_id:<Apple ID> を指定してください。")
     team = required_env("DEVELOPMENT_TEAM")
-    prefix = ENV.fetch("SB_BUNDLE_PREFIX", "com.colorbox.shortblock")
+    prefix = ENV.fetch("SB_BUNDLE_PREFIX", "com.colorboxstudio.shortblock")
     group = "group.#{prefix}"
 
     produce(

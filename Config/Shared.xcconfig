@@ -5,7 +5,7 @@
 //   DEVELOPMENT_TEAM = ABCDE12345
 
 // アプリ本体の Bundle ID。拡張機能は <SB_BUNDLE_PREFIX>.ContentBlocker / .WebExtension になる。
-SB_BUNDLE_PREFIX = com.colorbox.shortblock
+SB_BUNDLE_PREFIX = com.colorboxstudio.shortblock
 
 // アプリと 2 つの拡張機能が共有する App Group。
 SB_APP_GROUP = group.$(SB_BUNDLE_PREFIX)

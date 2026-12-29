@@ -48,7 +48,7 @@ node --test Tests/*.test.js
 
 ### 識別子と署名
 
-Bundle ID と App Group は `Config/Shared.xcconfig` で決まる（既定は `com.colorbox.shortblock` / `group.com.colorbox.shortblock`）。
+Bundle ID と App Group は `Config/Shared.xcconfig` で決まる（既定は `com.colorboxstudio.shortblock` / `group.com.colorboxstudio.shortblock`）。
 実機で動かすときは `Config/Local.xcconfig`（Git 管理外）を作って上書きする。
 
 ```
@@ -93,7 +93,7 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
 - スクリーンショットは UI テスト（`UITests/`）が撮る。アプリを `-SBScreenshots` 付きで起動すると、見本のルールと「すべて有効」の状態を表示する（Debug ビルドのみ。`App/Services/ScreenshotMode.swift`）。
 
 `test` と `screenshots` は実行済み。`build` は署名の手前まで確認した: API キーによる自動署名で 3 つの Bundle ID と
-プロファイルは作られたが、App Group（`group.com.colorbox.shortblock`）が未登録のためアーカイブに失敗する。
+プロファイルは作られたが、App Group（`group.com.colorboxstudio.shortblock`）が未登録のためアーカイブに失敗する。
 `register`・`beta`・`metadata`・`submit`・`release` は**まだ一度も実行していない**。
 
 申請までに必要な手作業:
@@ -101,7 +101,7 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
 1. App Group とアプリの登録（API キーではできない）。どちらかの方法で行う。
    - `bundle exec fastlane ios register apple_id:<Apple ID>` を実行する（2 ファクタ認証の入力が必要）。
    - または、Xcode に Apple ID でサインインして実機向けにビルドし（App Group が自動で作られる）、
-     App Store Connect の Web でアプリ（Bundle ID `com.colorbox.shortblock`、名前「Short Blocker」）を新規登録する。
+     App Store Connect の Web でアプリ（Bundle ID `com.colorboxstudio.shortblock`、名前「Short Blocker」）を新規登録する。
      名前がすでに使われていた場合は別の名前に変える（`fastlane/metadata/ja/name.txt` も合わせる）。
 2. `bundle exec fastlane ios beta` で TestFlight に上げ、実機の Safari で受入試験（仕様書 12 章）を行う。
 3. App Store Connect の「App のプライバシー」で「データを収集しない」と回答する。審査用の連絡先は `fastlane/.env` の `REVIEW_*` に入れるか、App Store Connect で入力する。
