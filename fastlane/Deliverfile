@@ -1,0 +1,6 @@
+# upload_to_app_store（deliver）の共通設定。
+metadata_path("fastlane/metadata")
+screenshots_path("fastlane/screenshots")
+app_rating_config_path("fastlane/metadata/app_rating_config.json")
+languages(["ja"])
+price_tier(0)

@@ -1,0 +1,15 @@
+# App Store が要求する 6.9 インチ iPhone と 13 インチ iPad で撮る。
+devices([
+  "iPhone 17 Pro Max",
+  "iPad Pro 13-inch (M5)"
+])
+ios_version("26.5")
+languages(["ja"])
+
+project("ShortBlock.xcodeproj")
+scheme("ShortBlockScreenshots")
+# 撮ったままの画像。scripts/frame-screenshots.sh が見出しを付けて fastlane/screenshots に書き出す。
+output_directory("fastlane/screenshots-raw")
+clear_previous_screenshots(true)
+override_status_bar(true)
+skip_open_summary(true)

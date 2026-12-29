@@ -1,0 +1,3 @@
+# Bundle ID の既定値は Config/Shared.xcconfig の SB_BUNDLE_PREFIX と同じ。
+app_identifier(ENV.fetch("SB_BUNDLE_PREFIX", "com.colorbox.shortblock"))
+team_id(ENV["DEVELOPMENT_TEAM"]) if ENV["DEVELOPMENT_TEAM"]

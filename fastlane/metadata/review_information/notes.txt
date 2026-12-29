@@ -1,0 +1,9 @@
+ShortBlock は Safari Content Blocker と Safari Web Extension を使い、YouTube ショートなど、ユーザーが指定した URL パス（例: youtube.com の /shorts 以下）だけを Safari でブロックするアプリです。ログインは不要です。
+
+確認手順:
+1. アプリを開き、「YouTube ショートをブロック」をタップしてルールを追加します。
+2. 「設定」>「アプリ」>「Safari」>「機能拡張」で「ShortBlock」をオンにします。
+3. Safari で https://www.youtube.com/shorts を開くと、ページが読み込まれません。https://www.youtube.com/ は通常どおり開けます。
+4. 同じ画面で「ShortBlock SPA ガード」をオンにし、youtube.com を「許可」にすると、YouTube 内でページを読み込み直さずに Shorts へ移動した場合も元のページへ戻ります。
+
+Web 機能拡張がアクセスを求めるサイトは youtube.com、instagram.com、facebook.com、x.com、twitter.com、reddit.com のみです。ページの URL は端末内でルールと照合するだけで、外部には送信しません。アプリと機能拡張はネットワーク通信を行いません。

@@ -5,3 +5,17 @@ build/
 *.xcuserstate
 Config/Local.xcconfig
 node_modules/
+
+# fastlane
+fastlane/.env
+fastlane/report.xml
+fastlane/test_output/
+fastlane/README.md
+*.ipa
+*.dSYM.zip
+
+# App Store Connect API キー（秘密鍵）
+*.p8
+
+# 見出しを付ける前のスクリーンショット（fastlane screenshots で再生成できる）
+fastlane/screenshots-raw/
