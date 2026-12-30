@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="@@W@@" height="@@H@@" viewBox="0 0 @@W@@ @@H@@">
+  <!-- App Store のクリエイティブアセット（プロダクトページのヘッダ、検索結果）。
+       大事な絵と文字は Apple の定める「アートのセーフエリア」に収め、背景だけを端まで広げる。
+       @@名@@ は scripts/generate-creative-assets.sh が配置ごとに置き換える。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#2E1F9C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#8B8DFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8B8DFF" stop-opacity="0"/>
+    </radialGradient>
+    <g id="fork" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="88">
+      <path d="M512 640 C512 520 724 520 724 400 V372" stroke="#A9ABFF"/>
+      <path d="M512 836 V640 C512 520 300 520 300 400 V236" stroke="#FFFFFF"/>
+      <path d="M196 322 L300 218 L404 322" stroke="#FFFFFF"/>
+      <path d="M604 262 H844" stroke="#FF6B6B"/>
+    </g>
+  </defs>
+  <rect width="@@W@@" height="@@H@@" fill="url(#bg)"/>
+  <rect width="@@W@@" height="@@H@@" fill="url(#glow)"/>
+  <!-- 背景の飾り（切り取られてもよい部分） -->
+  <g opacity="0.07">
+    <use href="#fork" transform="translate(@@DECO_LEFT_X@@ @@DECO_Y@@) scale(@@DECO_SCALE@@)"/>
+    <use href="#fork" transform="translate(@@DECO_RIGHT_X@@ @@DECO_Y@@) scale(@@DECO_SCALE@@)"/>
+  </g>
+  <!-- セーフエリアに収める内容。1400 x 640 の枠で組み、枠ごと拡大・移動する。 -->
+  <g transform="translate(@@CONTENT_X@@ @@CONTENT_Y@@) scale(@@CONTENT_SCALE@@)">
+    <use href="#fork" transform="translate(-111 -59.5) scale(0.72)"/>
+    <g font-family="Hiragino Sans" font-weight="700" font-size="96" fill="#FFFFFF">
+      <text x="560" y="296">ショート動画を</text>
+      <text x="560" y="436">Safariでブロック</text>
+    </g>
+  </g>
+</svg>

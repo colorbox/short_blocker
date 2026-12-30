@@ -181,3 +181,16 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
 - 設定ファイル `App/GoogleService-Info.plist` は Git 管理外。Firebase コンソール（プロジェクト `short-blocker-colorbox`）から取得して置く。ないときは計測なしでビルドされる。
 - 送るイベントは `App/Services/AppAnalytics.swift` にあるものだけ（初期設定の完了、プリセットの追加、ルールの追加、一括オン・オフ）。ルールの内容や URL は送らない。
 - テストとスクリーンショット撮影では計測を始めない。
+
+## App Store のクリエイティブアセット
+
+プロダクトページのヘッダと検索結果に出す画像（iOS 27 / iPadOS 27 以降で表示）。`scripts/generate-creative-assets.sh` で `fastlane/creative-assets/ja/` に書き出す。
+
+| ファイル | 用途 | 大きさ |
+|---|---|---|
+| `header-21x9.png` | プロダクトページのヘッダ | 3840 x 1646 |
+| `search-3x2.png` | 検索結果 | 3840 x 2560 |
+| `universal-16x9.png` | ヘッダと検索結果の兼用（上の 2 枚の代わりに使う場合） | 5244 x 2950 |
+
+fastlane は未対応なので、App Store Connect の「アセットライブラリ」→「+」→「クリエイティブアセットをアップロード」から手で登録し、審査に提出する。
+絵と文字は Apple の定めるセーフエリアに収めてある。実際の見え方は App Store Connect のプレビューで確認する。
