@@ -28,9 +28,9 @@
   <!-- セーフエリアに収める内容。1400 x 640 の枠で組み、枠ごと拡大・移動する。 -->
   <g transform="translate(@@CONTENT_X@@ @@CONTENT_Y@@) scale(@@CONTENT_SCALE@@)">
     <use href="#fork" transform="translate(-111 -59.5) scale(0.72)"/>
-    <g font-family="Hiragino Sans" font-weight="700" font-size="96" fill="#FFFFFF">
-      <text x="560" y="296">ショート動画を</text>
-      <text x="560" y="436">Safariでブロック</text>
+    <g font-family="@@FONT@@" font-weight="700" font-size="@@SIZE@@" fill="#FFFFFF">
+      <text x="560" y="@@Y1@@">@@LINE1@@</text>
+      <text x="560" y="@@Y2@@">@@LINE2@@</text>
     </g>
   </g>
 </svg>

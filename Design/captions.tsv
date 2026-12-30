@@ -1,0 +1,62 @@
+# App Store 用の画像に入れる文言。タブ区切り: 言語 / 画像 / 1 行目 / 2 行目
+# 言語は fastlane のロケール名。画像は 01-Home〜05-Setup（スクリーンショット）と creative（クリエイティブアセット）。
+ja	01-Home	YouTubeショートを	Safariでブロック
+ja	02-Presets	リールやTikTokも	ワンタップで追加
+ja	03-AddRule	URLを貼るだけで	好きなページをブロック
+ja	04-Preview	ブロックされるかを	その場で確認
+ja	05-Setup	はじめての設定は	ガイドに沿うだけ
+ja	creative	ショート動画を	Safariでブロック
+en-US	01-Home	Block YouTube Shorts	in Safari
+en-US	02-Presets	Reels and TikTok too,	added in one tap
+en-US	03-AddRule	Paste a URL to block	any page you choose
+en-US	04-Preview	Check right away	whether a URL is blocked
+en-US	05-Setup	First-time setup?	Just follow the guide
+en-US	creative	Block short videos	in Safari
+zh-Hans	01-Home	在 Safari 中	屏蔽 YouTube Shorts
+zh-Hans	02-Presets	Reels 和 TikTok	也能一键添加
+zh-Hans	03-AddRule	粘贴网址	即可屏蔽任意页面
+zh-Hans	04-Preview	当场确认	是否会被屏蔽
+zh-Hans	05-Setup	首次设置	跟着指引就行
+zh-Hans	creative	在 Safari 中	屏蔽短视频
+zh-Hant	01-Home	在 Safari 中	封鎖 YouTube Shorts
+zh-Hant	02-Presets	Reels 和 TikTok	也能一鍵加入
+zh-Hant	03-AddRule	貼上網址	即可封鎖任何頁面
+zh-Hant	04-Preview	當場確認	是否會被封鎖
+zh-Hant	05-Setup	初次設定	跟著指引就好
+zh-Hant	creative	在 Safari 中	封鎖短影音
+ko	01-Home	Safari에서	YouTube Shorts 차단
+ko	02-Presets	릴스와 TikTok도	탭 한 번으로 추가
+ko	03-AddRule	URL만 붙여넣어	원하는 페이지 차단
+ko	04-Preview	차단되는지	바로 확인
+ko	05-Setup	처음 설정은	가이드만 따라 하면 끝
+ko	creative	짧은 동영상을	Safari에서 차단
+es-ES	01-Home	Bloquea YouTube Shorts	en Safari
+es-ES	02-Presets	Reels y TikTok,	añadidos con un toque
+es-ES	03-AddRule	Pega una URL y bloquea	la página que quieras
+es-ES	04-Preview	Comprueba al instante	si una URL se bloquea
+es-ES	05-Setup	¿Primera vez?	Solo sigue la guía
+es-ES	creative	Bloquea los vídeos cortos	en Safari
+fr-FR	01-Home	Bloquez YouTube Shorts	dans Safari
+fr-FR	02-Presets	Reels et TikTok	ajoutés en un geste
+fr-FR	03-AddRule	Collez une URL pour	bloquer la page voulue
+fr-FR	04-Preview	Vérifiez tout de suite	si une URL est bloquée
+fr-FR	05-Setup	Première configuration ?	Suivez simplement le guide
+fr-FR	creative	Bloquez les vidéos courtes	dans Safari
+de-DE	01-Home	YouTube Shorts	in Safari blockieren
+de-DE	02-Presets	Reels und TikTok	mit einem Tipp hinzufügen
+de-DE	03-AddRule	URL einfügen und	beliebige Seiten blockieren
+de-DE	04-Preview	Sofort prüfen, ob	eine URL blockiert wird
+de-DE	05-Setup	Ersteinrichtung?	Einfach der Anleitung folgen
+de-DE	creative	Kurzvideos	in Safari blockieren
+it	01-Home	Blocca YouTube Shorts	in Safari
+it	02-Presets	Anche Reels e TikTok,	aggiunti con un tocco
+it	03-AddRule	Incolla un URL e blocca	la pagina che vuoi
+it	04-Preview	Verifica subito	se un URL viene bloccato
+it	05-Setup	Prima configurazione?	Basta seguire la guida
+it	creative	Blocca i video brevi	in Safari
+pt-BR	01-Home	Bloqueie o YouTube Shorts	no Safari
+pt-BR	02-Presets	Reels e TikTok também,	com um toque
+pt-BR	03-AddRule	Cole uma URL e bloqueie	a página que quiser
+pt-BR	04-Preview	Confira na hora	se uma URL é bloqueada
+pt-BR	05-Setup	Primeira configuração?	É só seguir o guia
+pt-BR	creative	Bloqueie vídeos curtos	no Safari

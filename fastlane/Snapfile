@@ -4,8 +4,9 @@ devices([
   "iPad Pro 13-inch (M5)"
 ])
 ios_version(ENV.fetch("SB_SCREENSHOT_IOS_VERSION", "26.5"))
-languages(["ja"])
-# シミュレータ自体を日本語・日本の地域にする（日付などが英語で写らないようにする）。
+# 画像を撮る言語。地域違い（en-GB など）は scripts/frame-screenshots.sh が複製する。
+languages(%w[ja en-US zh-Hans zh-Hant ko es-ES fr-FR de-DE it pt-BR])
+# シミュレータ自体をその言語・地域にする（日付などが別の言語で写らないようにする）。
 localize_simulator(true)
 
 project("ShortBlock.xcodeproj")
