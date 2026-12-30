@@ -104,7 +104,7 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
      App Store Connect の Web でアプリ（Bundle ID `com.colorboxstudio.shortblock`、名前「Short Blocker」）を新規登録する。
      名前がすでに使われていた場合は別の名前に変える（`fastlane/metadata/ja/name.txt` も合わせる）。
 2. `bundle exec fastlane ios beta` で TestFlight に上げ、実機の Safari で受入試験（仕様書 12 章）を行う。
-3. App Store Connect の「App のプライバシー」で「データを収集しない」と回答する。審査用の連絡先は `fastlane/.env` の `REVIEW_*` に入れるか、App Store Connect で入力する。
+3. App Store Connect の「App のプライバシー」で、Firebase Analytics が収集するデータ（利用状況、識別子。いずれも解析目的・利用者に紐付けない・トラッキングなし）を申告する。審査用の連絡先は `fastlane/.env` の `REVIEW_*` に入れるか、App Store Connect で入力する。
 4. `bundle exec fastlane ios submit build_number:<確認したビルド番号>` で、確認したビルドをそのまま審査に提出する。
 
 サポート URL は GitHub の Issues にしている。GitHub アカウントのない利用者は連絡できないので、公開前にメールアドレスか問い合わせフォームを用意するのが望ましい（`fastlane/metadata/ja/support_url.txt` と `docs/privacy-policy.md`）。
@@ -173,3 +173,11 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
 - 拡張機能プロセスが共有領域のロックを持ったまま一時停止された場合の挙動（iOS がプロセスを終了させることがある）。ロックの待ち時間は約 2 秒で打ち切る。
 - CI（`.github/workflows/test.yml`）は一度も実行していない。GitHub のランナーに入っている Xcode とシミュレータの名前に合わせた調整が必要になる可能性がある。
 - `fastlane ios submit`（`build_number` を指定した提出）と、`REVIEW_*` による連絡先の送信。
+
+## 利用状況の計測（Firebase Analytics）
+
+アプリ本体だけが Firebase Analytics で利用状況を送る（機能拡張には入れていない）。広告用の識別子を使わない `FirebaseAnalyticsCore` を使う。
+
+- 設定ファイル `App/GoogleService-Info.plist` は Git 管理外。Firebase コンソール（プロジェクト `short-blocker-colorbox`）から取得して置く。ないときは計測なしでビルドされる。
+- 送るイベントは `App/Services/AppAnalytics.swift` にあるものだけ（初期設定の完了、プリセットの追加、ルールの追加、一括オン・オフ）。ルールの内容や URL は送らない。
+- テストとスクリーンショット撮影では計測を始めない。
