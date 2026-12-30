@@ -181,6 +181,100 @@ platform :ios do
     )
   end
 
+  # クリエイティブアセット（プロダクトページのヘッダと検索結果の画像。iOS 27 以降の App Store に出る）。
+  # ファイル名 => 配置の種類。画像は scripts/generate-creative-assets.sh が fastlane/creative-assets/<言語>/ に作る。
+  CREATIVE_PLACEMENTS = {
+    "header-21x9.png" => "PRODUCT_PAGE_HEADER_ASSET",
+    "search-3x2.png" => "APP_STORE_SEARCH_RESULTS_ASSET"
+  }.freeze
+  # 画像のある言語 => その画像を使うロケール。
+  CREATIVE_LOCALES = {
+    "ja" => %w[ja], "en-US" => %w[en-US en-GB en-AU en-CA], "zh-Hans" => %w[zh-Hans], "zh-Hant" => %w[zh-Hant],
+    "ko" => %w[ko], "es-ES" => %w[es-ES es-MX], "fr-FR" => %w[fr-FR fr-CA], "de-DE" => %w[de-DE],
+    "it" => %w[it], "pt-BR" => %w[pt-BR pt-PT]
+  }.freeze
+
+  desc "クリエイティブアセットをアセットライブラリに入れ、編集中のバージョンに配置する（審査への提出はしない）"
+  # deliver はアセットライブラリに対応していないため、App Store Connect API を直接呼ぶ。
+  lane :creative_assets do
+    require "net/http"
+    asc_api_key
+    app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)) ||
+      UI.user_error!("App Store Connect にアプリが見つかりません。")
+    client = Spaceship::ConnectAPI.tunes_request_client
+    version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS) ||
+      UI.user_error!("編集できる App Store バージョンが見つかりません。")
+    localizations = version.get_app_store_version_localizations.to_h { |l| [l.locale, l.id] }
+    library_id = client.get("v1/apps/#{app.id}/assetLibrary").body.dig("data", "id") ||
+      UI.user_error!("アセットライブラリが見つかりません。")
+
+    CREATIVE_LOCALES.each do |source, targets|
+      CREATIVE_PLACEMENTS.each do |file, placement_type|
+        path = File.join(ROOT, "fastlane", "creative-assets", source, file)
+        UI.user_error!("画像がありません: #{path}（scripts/generate-creative-assets.sh で作る）") unless File.exist?(path)
+        reference = "#{File.basename(file, '.png')} #{source}"
+
+        # 同じ名前で前に入れた画像は、配置ごと消してから入れ直す（画像は差し替えできない）。
+        old = client.get("v1/appAssetLibraries/#{library_id}/images", { "filter[referenceName]" => reference }).body["data"] || []
+        old.select { |image| image.dig("attributes", "referenceName") == reference }.each do |image|
+          (client.get("v1/appAssetLibraryImages/#{image['id']}/placements").body["data"] || []).each do |placement|
+            client.delete("v1/appAssetLibraryPlacements/#{placement['id']}")
+          end
+          client.delete("v1/appAssetLibraryImages/#{image['id']}")
+          UI.message("前に入れた「#{reference}」を消しました")
+        end
+
+        bytes = File.binread(path)
+        image = client.post("v1/appAssetLibraryImages", {
+          data: {
+            type: "appAssetLibraryImages",
+            attributes: { fileName: "#{source}-#{file}", fileSize: bytes.bytesize, category: "CREATIVE_ASSETS", referenceName: reference },
+            relationships: { assetLibrary: { data: { type: "appAssetLibraries", id: library_id } } }
+          }
+        }).body["data"]
+        image["attributes"]["uploadOperations"].each do |operation|
+          uri = URI(operation["url"])
+          request = Net::HTTPGenericRequest.new(operation["method"], true, true, uri)
+          operation["requestHeaders"].each { |header| request[header["name"]] = header["value"] }
+          request.body = bytes.byteslice(operation["offset"], operation["length"])
+          response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, read_timeout: 300) { |http| http.request(request) }
+          UI.user_error!("アップロードに失敗しました: #{response.code} #{response.body}") unless response.is_a?(Net::HTTPSuccess)
+        end
+        client.patch("v1/appAssetLibraryImages/#{image['id']}", {
+          data: { type: "appAssetLibraryImages", id: image["id"], attributes: { uploaded: true } }
+        })
+        state = nil
+        40.times do
+          attributes = client.get("v1/appAssetLibraryImages/#{image['id']}").body.dig("data", "attributes")
+          state = attributes["state"]
+          break if state == "PREPARE_FOR_SUBMISSION"
+          UI.user_error!("「#{reference}」の処理に失敗しました: #{attributes['stateDetails'].inspect}") if state == "FAILED"
+          sleep(3)
+        end
+        UI.user_error!("「#{reference}」の処理が終わりません（#{state}）") unless state == "PREPARE_FOR_SUBMISSION"
+
+        targets.each do |locale|
+          localization_id = localizations[locale]
+          next UI.important("#{locale}: このバージョンにローカライズがないので配置しません") if localization_id.nil?
+          # 1 つの配置に置けるのは 1 枚。別の画像が置かれていたら外す。
+          existing = client.get("v1/appStoreVersionLocalizations/#{localization_id}/placements", { "filter[placementType]" => placement_type }).body["data"] || []
+          existing.each { |placement| client.delete("v1/appAssetLibraryPlacements/#{placement['id']}") }
+          client.post("v1/appAssetLibraryPlacements", {
+            data: {
+              type: "appAssetLibraryPlacements",
+              attributes: { placementType: placement_type, placementGroup: "DEFAULT_PROFILE" },
+              relationships: {
+                image: { data: { type: "appAssetLibraryImages", id: image["id"] } },
+                appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: localization_id } }
+              }
+            }
+          })
+          UI.success("#{locale}: #{placement_type} に「#{reference}」を配置しました")
+        end
+      end
+    end
+  end
+
   desc "TestFlight で確認済みのビルドを審査に提出する（build_number:<番号> が必要。ビルドし直さない）"
   # 例: bundle exec fastlane ios submit build_number:3
   lane :submit do |options|

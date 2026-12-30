@@ -184,13 +184,30 @@ cp fastlane/.env.example fastlane/.env   # チーム ID と App Store Connect AP
 
 ## App Store のクリエイティブアセット
 
-プロダクトページのヘッダと検索結果に出す画像（iOS 27 / iPadOS 27 以降で表示）。`scripts/generate-creative-assets.sh` で `fastlane/creative-assets/ja/` に書き出す。
+プロダクトページのヘッダと検索結果に出す画像（iOS 27 / iPadOS 27 以降で表示）。
+
+```sh
+scripts/generate-creative-assets.sh        # fastlane/creative-assets/<言語>/ に書き出す
+bundle exec fastlane ios creative_assets   # アセットライブラリに入れ、編集中のバージョンに配置する
+```
 
 | ファイル | 用途 | 大きさ |
 |---|---|---|
 | `header-21x9.png` | プロダクトページのヘッダ | 3840 x 1646 |
 | `search-3x2.png` | 検索結果 | 3840 x 2560 |
-| `universal-16x9.png` | ヘッダと検索結果の兼用（上の 2 枚の代わりに使う場合） | 5244 x 2950 |
+| `universal-16x9.png` | ヘッダと検索結果の兼用（レーンでは使っていない予備） | 5244 x 2950 |
 
-fastlane は未対応なので、App Store Connect の「アセットライブラリ」→「+」→「クリエイティブアセットをアップロード」から手で登録し、審査に提出する。
-絵と文字は Apple の定めるセーフエリアに収めてある。実際の見え方は App Store Connect のプレビューで確認する。
+絵と文字は Apple の定めるセーフエリアに収めてある。`creative_assets` レーンは審査への提出はしない。実際の見え方は App Store Connect のプレビューで確認する。
+
+## 多言語対応
+
+対応言語は日本語、英語、中国語（簡体字・繁体字）、韓国語、スペイン語、フランス語、ドイツ語、イタリア語、ポルトガル語（ブラジル）。それ以外の言語では英語になる。
+
+| 対象 | 場所 |
+|---|---|
+| アプリと機能拡張の文言（Swift） | `Shared/Localizable.xcstrings` |
+| Web 機能拡張の文言（JavaScript） | `WebExtension/Resources/_locales/<ロケール>/messages.json` |
+| App Store の掲載文 | `fastlane/metadata/<ロケール>/`（地域違いを含む 16 ロケール） |
+| スクリーンショットとクリエイティブアセットの見出し | `Design/captions.tsv` |
+
+スクリーンショットは 10 言語で撮り、地域違いのロケール（en-GB、es-MX など）には元の言語の画像を複製する。翻訳は機械的に作ったもので、各言語の話者による確認は受けていない。
