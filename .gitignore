@@ -19,3 +19,6 @@ fastlane/README.md
 
 # 見出しを付ける前のスクリーンショット（fastlane screenshots で再生成できる）
 fastlane/screenshots-raw/
+
+# Firebase の設定ファイル（公開リポジトリに載せない。Firebase コンソールから取得する）
+GoogleService-Info.plist

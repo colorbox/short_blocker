@@ -143,6 +143,7 @@ final class RuleStore {
 
     func addRule(_ rule: BlockingRule) throws {
         try mutate { $0.rules.append(rule) }
+        AppAnalytics.log(.customRuleAdded)
     }
 
     func updateRule(_ rule: BlockingRule) throws {
@@ -170,6 +171,7 @@ final class RuleStore {
     /// 一括停止。ルール自体は保持する。
     func setGlobalEnabled(_ isEnabled: Bool) throws {
         try mutate { $0.isEnabled = isEnabled }
+        AppAnalytics.log(.blockingToggled, ["enabled": isEnabled ? "true" : "false"])
     }
 
     /// プリセットのうち未登録のルールだけを追加し、追加した件数を返す。
@@ -181,6 +183,7 @@ final class RuleStore {
             added = rules.count
             configuration.rules.append(contentsOf: rules)
         }
+        if added > 0 { AppAnalytics.log(.presetAdded, ["preset_id": preset.id]) }
         return added
     }
 

@@ -4,6 +4,10 @@ import SwiftUI
 struct ShortBlockApp: App {
     @State private var store = RuleStore.live()
 
+    init() {
+        FirebaseAnalyticsSink.startIfAvailable()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -24,6 +28,7 @@ struct RootView: View {
         }
         .sheet(isPresented: $showsOnboarding) {
             OnboardingView {
+                if !hasCompletedOnboarding { AppAnalytics.log(.onboardingCompleted) }
                 hasCompletedOnboarding = true
                 showsOnboarding = false
             }

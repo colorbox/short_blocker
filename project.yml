@@ -20,16 +20,29 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     CODE_SIGN_STYLE: Automatic
 
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "13.3.0"
+
 targets:
   ShortBlock:
     type: application
     platform: iOS
     sources:
       - path: App
+        excludes:
+          - GoogleService-Info.plist
+      # Firebase の設定ファイル（Git 管理外）。なければ計測なしでビルドされる。
+      - path: App/GoogleService-Info.plist
+        optional: true
       - path: Shared
     dependencies:
       - target: ContentBlocker
       - target: WebExtension
+      # 広告用の識別子（IDFA）を使わない構成の Analytics。
+      - package: Firebase
+        product: FirebaseAnalyticsCore
     info:
       path: App/Info.plist
       properties:
@@ -63,6 +76,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: NO
+        OTHER_LDFLAGS: $(inherited) -ObjC
 
   ContentBlocker:
     type: app-extension
