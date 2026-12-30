@@ -18,6 +18,7 @@
   "lootBox": false,
   "messagingAndChat": false,
   "parentalControls": false,
+  "socialMedia": false,
   "ageAssurance": false,
   "unrestrictedWebAccess": false,
   "userGeneratedContent": false,

@@ -1,3 +1,6 @@
+require "tmpdir"
+require "fileutils"
+
 default_platform(:ios)
 
 PROJECT = "ShortBlock.xcodeproj"
@@ -47,6 +50,23 @@ def review_information
     phone_number: ENV["REVIEW_PHONE"],
     email_address: ENV["REVIEW_EMAIL"]
   }.reject { |_, value| value.to_s.strip.empty? }
+end
+
+# 審査情報を初めて登録するときは、連絡先（氏名・電話・メール）がそろっていないと App Store Connect に拒否される。
+def review_contact_complete?
+  review_information.size == 4
+end
+
+# deliver に渡すメタデータのフォルダ。連絡先がそろっていなければ、審査メモを除いた一時コピーを渡して
+# 審査情報の送信だけを飛ばす（説明文やスクリーンショットは送る）。
+def deliver_metadata_path
+  source = File.join(ROOT, "fastlane", "metadata")
+  return source if review_contact_complete?
+  UI.important("REVIEW_FIRST_NAME / REVIEW_LAST_NAME / REVIEW_PHONE / REVIEW_EMAIL がそろっていないため、審査情報（連絡先とメモ）は送りません。")
+  copy = Dir.mktmpdir("metadata")
+  FileUtils.cp_r(File.join(source, "."), copy)
+  FileUtils.rm_rf(File.join(copy, "review_information"))
+  copy
 end
 
 SUBMISSION_INFORMATION = {
@@ -128,7 +148,7 @@ platform :ios do
       output_directory: "build",
       output_name: "ShortBlock.ipa",
       xcargs: "#{key_auth} #{settings.join(' ')}",
-      export_xcargs: key_auth,
+      # 書き出しにも xcargs が渡されるため、export_xcargs で同じ認証オプションを重ねない。
       export_method: "app-store",
       export_options: { signingStyle: "automatic", teamID: team }
     )
@@ -141,6 +161,11 @@ platform :ios do
     upload_to_testflight(api_key: asc_api_key, skip_waiting_for_build_processing: true)
   end
 
+  desc "build レーンで作った ipa をそのまま TestFlight に送る（テストとビルドはしない）"
+  lane :upload do
+    upload_to_testflight(api_key: asc_api_key, ipa: "build/ShortBlock.ipa", skip_waiting_for_build_processing: true)
+  end
+
   desc "メタデータとスクリーンショットだけを App Store Connect に送る"
   lane :metadata do
     upload_to_app_store(
@@ -150,7 +175,8 @@ platform :ios do
       overwrite_screenshots: true,
       force: true,
       precheck_include_in_app_purchases: false,
-      app_review_information: review_information,
+      metadata_path: deliver_metadata_path,
+      app_review_information: review_contact_complete? ? review_information : nil,
       submit_for_review: false
     )
   end
