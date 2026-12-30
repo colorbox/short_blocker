@@ -1,0 +1,134 @@
+{
+  "extension_name": {
+    "message": "Short Blocker 站内防护",
+    "description": "Name of the Safari web extension shown in Settings."
+  },
+  "extension_description": {
+    "message": "从站内链接打开的页面也会被屏蔽。下方网站列表中的“允许”是指允许此扩展在该网站上运行。请将要屏蔽的网站设为“允许”（设为“拒绝”则无法屏蔽）。",
+    "description": "Shown in Safari's extension settings. At most 112 characters."
+  },
+  "action_title": {
+    "message": "Short Blocker",
+    "description": "Toolbar button title."
+  },
+  "popup_sync_paused": {
+    "message": "已在 Short Blocker App 中暂停屏蔽。即使添加规则，在恢复之前也不会屏蔽。",
+    "description": "Popup status when blocking is paused in the app."
+  },
+  "popup_sync_loaded": {
+    "message": "已载入 App 中的最新规则。",
+    "description": "Popup status after rules were loaded from the app."
+  },
+  "popup_sync_failed_cached": {
+    "message": "无法载入 App 中的规则，目前使用上次的规则。请打开一次 Short Blocker App。",
+    "description": "Popup status when loading failed but older rules are in use."
+  },
+  "popup_sync_failed_no_cache": {
+    "message": "尚未载入 App 中的规则。请先打开一次 Short Blocker App，然后重试。",
+    "description": "Popup status when rules have never been loaded."
+  },
+  "popup_add_heading": {
+    "message": "屏蔽此页面",
+    "description": "Popup section heading."
+  },
+  "popup_scope_legend": {
+    "message": "要屏蔽到哪个范围？",
+    "description": "Legend of the radio group that chooses how much of the site to block."
+  },
+  "popup_include_subdomains": {
+    "message": "同时包含以 www. 或 m. 开头的地址",
+    "description": "Checkbox label."
+  },
+  "popup_add_button": {
+    "message": "添加规则",
+    "description": "Button that adds the rule."
+  },
+  "popup_guard_warning": {
+    "message": "“Short Blocker 站内防护”未在此页面上运行（此网站不受支持，或未在 Safari 设置中设为“允许”）。直接通过地址打开时仍会被屏蔽，但从站内链接打开时可能不会被屏蔽。",
+    "description": "Warning that the content script is not running on this page. “Allow” is the Safari per-site permission."
+  },
+  "popup_unsupported": {
+    "message": "无法获取此页面的 URL，或它不能用于规则。",
+    "description": "Shown when the current page cannot be turned into a rule."
+  },
+  "popup_note": {
+    "message": "Safari 设置中每个网站的“允许”，是指允许此扩展在该网站上运行，并不表示允许浏览该网站。如果保持“询问”或“拒绝”，则无法屏蔽从站内链接打开的页面。",
+    "description": "Explains the Safari per-site permission. Allow / Ask / Deny are the Safari setting values."
+  },
+  "popup_open_app": {
+    "message": "在 App 中管理规则",
+    "description": "Link that opens the app."
+  },
+  "popup_path_all_under": {
+    "message": "所有以 $PATH$ 开头的页面",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts"
+      }
+    }
+  },
+  "popup_path_and_below": {
+    "message": "$PATH$ 及其下的页面",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts/abc.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts/abc"
+      }
+    }
+  },
+  "popup_adding": {
+    "message": "正在添加…",
+    "description": "Progress text while adding a rule."
+  },
+  "popup_added": {
+    "message": "已添加。",
+    "description": "Rule was added and applied."
+  },
+  "popup_added_pending": {
+    "message": "已添加。打开 Short Blocker App 后才会在 Safari 中生效。",
+    "description": "Rule was added but Safari will pick it up when the app is opened."
+  },
+  "add_failed": {
+    "message": "无法添加。",
+    "description": "Generic failure when a rule could not be added."
+  },
+  "native_unreachable": {
+    "message": "无法与 Short Blocker App 通信。",
+    "description": "The extension could not talk to the containing app."
+  },
+  "toast_returned": {
+    "message": "Short Blocker：该页面已被屏蔽，已返回原页面",
+    "description": "Toast shown after the user was sent back from a blocked page."
+  },
+  "toast_link_blocked": {
+    "message": "Short Blocker：此链接已被屏蔽",
+    "description": "Toast shown when a blocked link is tapped."
+  },
+  "overlay_label": {
+    "message": "已被 Short Blocker 屏蔽",
+    "description": "Accessibility label of the full-page blocking overlay."
+  },
+  "overlay_title": {
+    "message": "此页面已被屏蔽",
+    "description": "Heading of the blocking overlay."
+  },
+  "overlay_body": {
+    "message": "Short Blocker 正在屏蔽此页面。要解除屏蔽，请在 Short Blocker App 中关闭相应规则。",
+    "description": "Body text of the blocking overlay."
+  },
+  "overlay_back": {
+    "message": "返回上一页",
+    "description": "Button: go back to the previous page."
+  },
+  "overlay_home": {
+    "message": "前往首页",
+    "description": "Button: go to the site’s top page."
+  },
+  "overlay_close_tab": {
+    "message": "请关闭此标签页。",
+    "description": "Hint shown when there is nowhere to go."
+  }
+}

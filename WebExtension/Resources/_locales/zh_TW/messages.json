@@ -1,0 +1,134 @@
+{
+  "extension_name": {
+    "message": "Short Blocker 站內防護",
+    "description": "Name of the Safari web extension shown in Settings."
+  },
+  "extension_description": {
+    "message": "從站內連結打開的頁面也會被封鎖。下方網站列表中的「允許」是指允許此延伸功能在該網站上運作。請將要封鎖的網站設為「允許」（設為「拒絕」則無法封鎖）。",
+    "description": "Shown in Safari's extension settings. At most 112 characters."
+  },
+  "action_title": {
+    "message": "Short Blocker",
+    "description": "Toolbar button title."
+  },
+  "popup_sync_paused": {
+    "message": "已在 Short Blocker App 中暫停封鎖。即使加入規則，在恢復之前也不會封鎖。",
+    "description": "Popup status when blocking is paused in the app."
+  },
+  "popup_sync_loaded": {
+    "message": "已載入 App 中的最新規則。",
+    "description": "Popup status after rules were loaded from the app."
+  },
+  "popup_sync_failed_cached": {
+    "message": "無法載入 App 中的規則，目前使用上次的規則。請打開一次 Short Blocker App。",
+    "description": "Popup status when loading failed but older rules are in use."
+  },
+  "popup_sync_failed_no_cache": {
+    "message": "尚未載入 App 中的規則。請先打開一次 Short Blocker App，然後再試一次。",
+    "description": "Popup status when rules have never been loaded."
+  },
+  "popup_add_heading": {
+    "message": "封鎖此頁面",
+    "description": "Popup section heading."
+  },
+  "popup_scope_legend": {
+    "message": "要封鎖到哪個範圍？",
+    "description": "Legend of the radio group that chooses how much of the site to block."
+  },
+  "popup_include_subdomains": {
+    "message": "同時包含以 www. 或 m. 開頭的網址",
+    "description": "Checkbox label."
+  },
+  "popup_add_button": {
+    "message": "加入規則",
+    "description": "Button that adds the rule."
+  },
+  "popup_guard_warning": {
+    "message": "「Short Blocker 站內防護」未在此頁面上運作（此網站不受支援，或未在 Safari 設定中設為「允許」）。直接透過網址打開時仍會被封鎖，但從站內連結打開時可能不會被封鎖。",
+    "description": "Warning that the content script is not running on this page. “Allow” is the Safari per-site permission."
+  },
+  "popup_unsupported": {
+    "message": "無法取得此頁面的 URL，或它不能用於規則。",
+    "description": "Shown when the current page cannot be turned into a rule."
+  },
+  "popup_note": {
+    "message": "Safari 設定中每個網站的「允許」，是指允許此延伸功能在該網站上運作，並不表示允許瀏覽該網站。如果維持「詢問」或「拒絕」，則無法封鎖從站內連結打開的頁面。",
+    "description": "Explains the Safari per-site permission. Allow / Ask / Deny are the Safari setting values."
+  },
+  "popup_open_app": {
+    "message": "在 App 中管理規則",
+    "description": "Link that opens the app."
+  },
+  "popup_path_all_under": {
+    "message": "所有以 $PATH$ 開頭的頁面",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts"
+      }
+    }
+  },
+  "popup_path_and_below": {
+    "message": "$PATH$ 及其下的頁面",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts/abc.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts/abc"
+      }
+    }
+  },
+  "popup_adding": {
+    "message": "正在加入⋯",
+    "description": "Progress text while adding a rule."
+  },
+  "popup_added": {
+    "message": "已加入。",
+    "description": "Rule was added and applied."
+  },
+  "popup_added_pending": {
+    "message": "已加入。打開 Short Blocker App 後才會在 Safari 中生效。",
+    "description": "Rule was added but Safari will pick it up when the app is opened."
+  },
+  "add_failed": {
+    "message": "無法加入。",
+    "description": "Generic failure when a rule could not be added."
+  },
+  "native_unreachable": {
+    "message": "無法與 Short Blocker App 通訊。",
+    "description": "The extension could not talk to the containing app."
+  },
+  "toast_returned": {
+    "message": "Short Blocker：該頁面已被封鎖，已返回原頁面",
+    "description": "Toast shown after the user was sent back from a blocked page."
+  },
+  "toast_link_blocked": {
+    "message": "Short Blocker：此連結已被封鎖",
+    "description": "Toast shown when a blocked link is tapped."
+  },
+  "overlay_label": {
+    "message": "已被 Short Blocker 封鎖",
+    "description": "Accessibility label of the full-page blocking overlay."
+  },
+  "overlay_title": {
+    "message": "此頁面已被封鎖",
+    "description": "Heading of the blocking overlay."
+  },
+  "overlay_body": {
+    "message": "Short Blocker 正在封鎖此頁面。若要解除封鎖，請在 Short Blocker App 中關閉對應的規則。",
+    "description": "Body text of the blocking overlay."
+  },
+  "overlay_back": {
+    "message": "返回上一頁",
+    "description": "Button: go back to the previous page."
+  },
+  "overlay_home": {
+    "message": "前往首頁",
+    "description": "Button: go to the site’s top page."
+  },
+  "overlay_close_tab": {
+    "message": "請關閉此標籤頁。",
+    "description": "Hint shown when there is nowhere to go."
+  }
+}

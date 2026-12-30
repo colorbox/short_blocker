@@ -1,0 +1,134 @@
+{
+  "extension_name": {
+    "message": "Short Blocker Guarda do site",
+    "description": "Name of the Safari web extension shown in Settings."
+  },
+  "extension_description": {
+    "message": "Também bloqueia páginas abertas por links do site. Defina como “Permitir” (não “Negar”) cada site a bloquear.",
+    "description": "Shown in Safari's extension settings. At most 112 characters."
+  },
+  "action_title": {
+    "message": "Short Blocker",
+    "description": "Toolbar button title."
+  },
+  "popup_sync_paused": {
+    "message": "O bloqueio está pausado no app Short Blocker. As regras adicionadas só vão bloquear depois que você reativá-lo.",
+    "description": "Popup status when blocking is paused in the app."
+  },
+  "popup_sync_loaded": {
+    "message": "As regras mais recentes do app foram carregadas.",
+    "description": "Popup status after rules were loaded from the app."
+  },
+  "popup_sync_failed_cached": {
+    "message": "Não foi possível carregar as regras do app. As regras anteriores continuam em uso. Abra o app Short Blocker uma vez.",
+    "description": "Popup status when loading failed but older rules are in use."
+  },
+  "popup_sync_failed_no_cache": {
+    "message": "As regras do app ainda não foram carregadas. Abra o app Short Blocker uma vez e tente de novo.",
+    "description": "Popup status when rules have never been loaded."
+  },
+  "popup_add_heading": {
+    "message": "Bloquear esta página",
+    "description": "Popup section heading."
+  },
+  "popup_scope_legend": {
+    "message": "Quanto você quer bloquear?",
+    "description": "Legend of the radio group that chooses how much of the site to block."
+  },
+  "popup_include_subdomains": {
+    "message": "Incluir também endereços com www. ou m.",
+    "description": "Checkbox label."
+  },
+  "popup_add_button": {
+    "message": "Adicionar regra",
+    "description": "Button that adds the rule."
+  },
+  "popup_guard_warning": {
+    "message": "“Short Blocker Guarda do site” não está funcionando nesta página (o site não é compatível ou não está definido como “Permitir” nos ajustes do Safari). Páginas abertas diretamente pelo endereço são bloqueadas, mas as abertas por links do site podem não ser.",
+    "description": "Warning that the content script is not running on this page. “Allow” is the Safari per-site permission."
+  },
+  "popup_unsupported": {
+    "message": "O URL desta página não está disponível ou não pode ser usado em uma regra.",
+    "description": "Shown when the current page cannot be turned into a rule."
+  },
+  "popup_note": {
+    "message": "Nos ajustes do Safari, “Permitir” em um site deixa esta extensão funcionar nele. Não significa que a visualização do site está permitida. Com “Perguntar” ou “Negar”, as páginas abertas por links do site não podem ser bloqueadas.",
+    "description": "Explains the Safari per-site permission. Allow / Ask / Deny are the Safari setting values."
+  },
+  "popup_open_app": {
+    "message": "Gerenciar regras no app",
+    "description": "Link that opens the app."
+  },
+  "popup_path_all_under": {
+    "message": "Todas as páginas que começam com $PATH$",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts"
+      }
+    }
+  },
+  "popup_path_and_below": {
+    "message": "$PATH$ e as páginas abaixo dela",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts/abc.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts/abc"
+      }
+    }
+  },
+  "popup_adding": {
+    "message": "Adicionando…",
+    "description": "Progress text while adding a rule."
+  },
+  "popup_added": {
+    "message": "Adicionada.",
+    "description": "Rule was added and applied."
+  },
+  "popup_added_pending": {
+    "message": "Adicionada. Ela passa a valer no Safari quando você abrir o app Short Blocker.",
+    "description": "Rule was added but Safari will pick it up when the app is opened."
+  },
+  "add_failed": {
+    "message": "Não foi possível adicionar.",
+    "description": "Generic failure when a rule could not be added."
+  },
+  "native_unreachable": {
+    "message": "Não foi possível se comunicar com o app Short Blocker.",
+    "description": "The extension could not talk to the containing app."
+  },
+  "toast_returned": {
+    "message": "Short Blocker: essa página está bloqueada; você voltou à anterior",
+    "description": "Toast shown after the user was sent back from a blocked page."
+  },
+  "toast_link_blocked": {
+    "message": "Short Blocker: este link está bloqueado",
+    "description": "Toast shown when a blocked link is tapped."
+  },
+  "overlay_label": {
+    "message": "Bloqueado pelo Short Blocker",
+    "description": "Accessibility label of the full-page blocking overlay."
+  },
+  "overlay_title": {
+    "message": "Esta página está bloqueada",
+    "description": "Heading of the blocking overlay."
+  },
+  "overlay_body": {
+    "message": "O Short Blocker está bloqueando esta página. Para desbloquear, desative a regra no app Short Blocker.",
+    "description": "Body text of the blocking overlay."
+  },
+  "overlay_back": {
+    "message": "Voltar",
+    "description": "Button: go back to the previous page."
+  },
+  "overlay_home": {
+    "message": "Ir para a página inicial",
+    "description": "Button: go to the site’s top page."
+  },
+  "overlay_close_tab": {
+    "message": "Feche esta aba.",
+    "description": "Hint shown when there is nowhere to go."
+  }
+}

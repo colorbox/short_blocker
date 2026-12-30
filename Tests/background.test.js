@@ -11,6 +11,7 @@ function loadBackground(native) {
   const nativeCalls = [];
   const noop = { addListener() {} };
   globalThis.ShortBlockMatcher = require("../WebExtension/Resources/matcher.js");
+  globalThis.ShortBlockI18n = require("../WebExtension/Resources/i18n.js");
   globalThis.browser = {
     runtime: {
       id: EXTENSION_ID,
@@ -129,4 +130,14 @@ test("ルールを追加したあとは、追加後の設定を取り直す", as
     match: "subtree",
     includeSubdomains: true,
   });
+});
+
+test("アプリと通信できないときは、文言を添えて失敗を返す（i18n が使えなければ英語）", async () => {
+  const { background } = loadBackground((message) => {
+    if (message.type === "addRule") throw new Error("native unreachable");
+    return { ok: true, configuration: configuration(1) };
+  });
+  await settle();
+  const result = await background.handleMessage({ type: "addRule", host: "youtube.com", path: "/shorts" }, fromPopup);
+  assert.deepEqual(result, { ok: false, message: "Couldn’t communicate with the Short Blocker app." });
 });

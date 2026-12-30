@@ -5,6 +5,7 @@
 const api = globalThis.browser ?? globalThis.chrome;
 const Matcher = globalThis.ShortBlockMatcher;
 const Logic = globalThis.ShortBlockLogic;
+const { t, localizeDocument } = globalThis.ShortBlockI18n;
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,19 +21,17 @@ async function showSyncStatus() {
   if (result?.ok) {
     status.textContent =
       result.isEnabled === false
-        ? "Short Blocker アプリでブロックを停止中です。ルールを追加しても、再開するまでブロックされません。"
-        : "アプリの最新のルールを読み込みました。";
+        ? t("popup_sync_paused")
+        : t("popup_sync_loaded");
     return;
   }
   status.classList.add("warning");
   if (result?.message) {
     status.textContent = result.message;
   } else if (result?.hasCache) {
-    status.textContent =
-      "アプリのルールを読み込めませんでした。前回のルールで動作しています。Short Blocker アプリを一度開いてください。";
+    status.textContent = t("popup_sync_failed_cached");
   } else {
-    status.textContent =
-      "まだアプリのルールを読み込めていません。Short Blocker アプリを一度開いてから、もう一度お試しください。";
+    status.textContent = t("popup_sync_failed_no_cache");
   }
 }
 
@@ -88,7 +87,7 @@ async function setUpAddSection() {
     // 最も広い範囲（/shorts など）を既定にする。個別ページだけを選ぶと、ほかのページは止まらない。
     input.checked = index === 0;
     const text = document.createElement("span");
-    text.textContent = index === 0 && candidates.length > 1 ? `${path} で始まるすべてのページ` : `${path} とその先のページ`;
+    text.textContent = index === 0 && candidates.length > 1 ? t("popup_path_all_under", path) : t("popup_path_and_below", path);
     label.append(input, text);
     options.append(label);
   });
@@ -100,7 +99,7 @@ async function setUpAddSection() {
     if (!path) return;
     button.disabled = true;
     result.className = "result";
-    result.textContent = "追加しています…";
+    result.textContent = t("popup_adding");
 
     let response;
     try {
@@ -117,11 +116,11 @@ async function setUpAddSection() {
 
     if (response?.ok) {
       result.textContent = response.applied
-        ? "追加しました。"
-        : "追加しました。Safari への反映は、Short Blocker アプリを開くと行われます。";
+        ? t("popup_added")
+        : t("popup_added_pending");
     } else {
       result.className = "result error";
-      result.textContent = response?.message ?? "追加できませんでした。";
+      result.textContent = response?.message ?? t("add_failed");
       button.disabled = false;
     }
   });
@@ -129,5 +128,6 @@ async function setUpAddSection() {
   $("add-section").hidden = false;
 }
 
+localizeDocument(document);
 showSyncStatus();
 setUpAddSection();

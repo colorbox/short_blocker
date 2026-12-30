@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,29 +12,30 @@
     <p id="sync-status" class="status" role="status"></p>
 
     <section id="add-section" hidden>
-      <h2>このページをブロック</h2>
+      <h2 data-i18n="popup_add_heading"></h2>
       <p id="host" class="host"></p>
       <fieldset>
-        <legend>どこまでブロックしますか？</legend>
+        <legend data-i18n="popup_scope_legend"></legend>
         <div id="path-options"></div>
       </fieldset>
       <label class="check">
         <input type="checkbox" id="include-subdomains" checked>
-        <span>www. や m. が付いたアドレスも対象にする</span>
+        <span data-i18n="popup_include_subdomains"></span>
       </label>
-      <button id="add" type="button">ルールを追加</button>
+      <button id="add" type="button" data-i18n="popup_add_button"></button>
       <p id="result" class="result" role="status"></p>
-      <p id="guard-warning" class="status warning" hidden>このページでは「Short Blocker サイト内ガード」が動いていません（対象外のサイトか、Safari の設定でこのサイトが「許可」になっていません）。アドレスを直接開いた場合はブロックされますが、サイト内のリンクから開いた場合はブロックされないことがあります。</p>
+      <p id="guard-warning" class="status warning" data-i18n="popup_guard_warning" hidden></p>
     </section>
 
-    <p id="unsupported" class="status" hidden>このページの URL は取得できないか、ルールの対象外です。</p>
+    <p id="unsupported" class="status" data-i18n="popup_unsupported" hidden></p>
 
-    <p class="note">Safari の設定にあるサイトごとの「許可」は、この機能拡張がそのサイトで動作することへの許可です。サイトの閲覧を許可する意味ではありません。「確認」や「拒否」のままでは、サイト内のリンクから開いたページをブロックできません。</p>
+    <p class="note" data-i18n="popup_note"></p>
 
-    <a class="app-link" href="shortblock://open">アプリでルールを管理</a>
+    <a class="app-link" href="shortblock://open" data-i18n="popup_open_app"></a>
   </main>
   <script src="matcher.js"></script>
   <script src="logic.js"></script>
+  <script src="i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

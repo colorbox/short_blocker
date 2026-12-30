@@ -5,6 +5,7 @@
 
 const api = globalThis.browser ?? globalThis.chrome;
 const Matcher = globalThis.ShortBlockMatcher;
+const { t } = globalThis.ShortBlockI18n;
 
 // Safari はこの値を無視して、拡張機能を含むアプリの Native Handler に届ける。
 const NATIVE_APP_ID = "application.id";
@@ -101,13 +102,13 @@ async function addRule(message) {
   try {
     response = await api.runtime.sendNativeMessage(NATIVE_APP_ID, rule);
   } catch (error) {
-    return { ok: false, message: "Short Blocker アプリと通信できませんでした。" };
+    return { ok: false, message: t("native_unreachable") };
   }
   // 追加前に始まっていた同期は古い内容を返し得るので、終わるのを待ってから取り直す。
   await inflightSync?.catch(() => {});
   await sync({ force: true });
   if (response?.ok) return { ok: true, applied: response.applied === true };
-  return { ok: false, message: typeof response?.message === "string" ? response.message : "追加できませんでした。" };
+  return { ok: false, message: typeof response?.message === "string" ? response.message : t("add_failed") };
 }
 
 async function handleMessage(message, sender) {

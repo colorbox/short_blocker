@@ -1,0 +1,134 @@
+{
+  "extension_name": {
+    "message": "Short Blocker サイト内ガード",
+    "description": "Name of the Safari web extension shown in Settings."
+  },
+  "extension_description": {
+    "message": "サイト内のリンクから開いたページもブロックします。下のサイト一覧の「許可」は、この機能拡張がそのサイトで動くことへの許可です。ブロックしたいサイトを「許可」にしてください（「拒否」ではブロックできません）。",
+    "description": "Shown in Safari's extension settings. At most 112 characters."
+  },
+  "action_title": {
+    "message": "Short Blocker",
+    "description": "Toolbar button title."
+  },
+  "popup_sync_paused": {
+    "message": "Short Blocker アプリでブロックを停止中です。ルールを追加しても、再開するまでブロックされません。",
+    "description": "Popup status when blocking is paused in the app."
+  },
+  "popup_sync_loaded": {
+    "message": "アプリの最新のルールを読み込みました。",
+    "description": "Popup status after rules were loaded from the app."
+  },
+  "popup_sync_failed_cached": {
+    "message": "アプリのルールを読み込めませんでした。前回のルールで動作しています。Short Blocker アプリを一度開いてください。",
+    "description": "Popup status when loading failed but older rules are in use."
+  },
+  "popup_sync_failed_no_cache": {
+    "message": "まだアプリのルールを読み込めていません。Short Blocker アプリを一度開いてから、もう一度お試しください。",
+    "description": "Popup status when rules have never been loaded."
+  },
+  "popup_add_heading": {
+    "message": "このページをブロック",
+    "description": "Popup section heading."
+  },
+  "popup_scope_legend": {
+    "message": "どこまでブロックしますか？",
+    "description": "Legend of the radio group that chooses how much of the site to block."
+  },
+  "popup_include_subdomains": {
+    "message": "www. や m. が付いたアドレスも対象にする",
+    "description": "Checkbox label."
+  },
+  "popup_add_button": {
+    "message": "ルールを追加",
+    "description": "Button that adds the rule."
+  },
+  "popup_guard_warning": {
+    "message": "このページでは「Short Blocker サイト内ガード」が動いていません（対象外のサイトか、Safari の設定でこのサイトが「許可」になっていません）。アドレスを直接開いた場合はブロックされますが、サイト内のリンクから開いた場合はブロックされないことがあります。",
+    "description": "Warning that the content script is not running on this page. “Allow” is the Safari per-site permission."
+  },
+  "popup_unsupported": {
+    "message": "このページの URL は取得できないか、ルールの対象外です。",
+    "description": "Shown when the current page cannot be turned into a rule."
+  },
+  "popup_note": {
+    "message": "Safari の設定にあるサイトごとの「許可」は、この機能拡張がそのサイトで動作することへの許可です。サイトの閲覧を許可する意味ではありません。「確認」や「拒否」のままでは、サイト内のリンクから開いたページをブロックできません。",
+    "description": "Explains the Safari per-site permission. Allow / Ask / Deny are the Safari setting values."
+  },
+  "popup_open_app": {
+    "message": "アプリでルールを管理",
+    "description": "Link that opens the app."
+  },
+  "popup_path_all_under": {
+    "message": "$PATH$ で始まるすべてのページ",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts"
+      }
+    }
+  },
+  "popup_path_and_below": {
+    "message": "$PATH$ とその先のページ",
+    "description": "Radio option. $PATH$ is a URL path such as /shorts/abc.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/shorts/abc"
+      }
+    }
+  },
+  "popup_adding": {
+    "message": "追加しています…",
+    "description": "Progress text while adding a rule."
+  },
+  "popup_added": {
+    "message": "追加しました。",
+    "description": "Rule was added and applied."
+  },
+  "popup_added_pending": {
+    "message": "追加しました。Safari への反映は、Short Blocker アプリを開くと行われます。",
+    "description": "Rule was added but Safari will pick it up when the app is opened."
+  },
+  "add_failed": {
+    "message": "追加できませんでした。",
+    "description": "Generic failure when a rule could not be added."
+  },
+  "native_unreachable": {
+    "message": "Short Blocker アプリと通信できませんでした。",
+    "description": "The extension could not talk to the containing app."
+  },
+  "toast_returned": {
+    "message": "Short Blocker: ブロック対象のページだったため、元のページに戻りました",
+    "description": "Toast shown after the user was sent back from a blocked page."
+  },
+  "toast_link_blocked": {
+    "message": "Short Blocker: このリンクはブロックされています",
+    "description": "Toast shown when a blocked link is tapped."
+  },
+  "overlay_label": {
+    "message": "Short Blocker によりブロックされています",
+    "description": "Accessibility label of the full-page blocking overlay."
+  },
+  "overlay_title": {
+    "message": "このページはブロックされています",
+    "description": "Heading of the blocking overlay."
+  },
+  "overlay_body": {
+    "message": "Short Blocker でブロックしているページです。解除するには、Short Blocker アプリでルールをオフにしてください。",
+    "description": "Body text of the blocking overlay."
+  },
+  "overlay_back": {
+    "message": "前のページに戻る",
+    "description": "Button: go back to the previous page."
+  },
+  "overlay_home": {
+    "message": "トップページへ",
+    "description": "Button: go to the site’s top page."
+  },
+  "overlay_close_tab": {
+    "message": "このタブを閉じてください。",
+    "description": "Hint shown when there is nowhere to go."
+  }
+}

@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Short Blocker サイト内ガード",
-  "description": "サイト内のリンクから開いたページもブロックします。下のサイト一覧の「許可」は、この機能拡張がそのサイトで動くことへの許可です。ブロックしたいサイトを「許可」にしてください（「拒否」ではブロックできません）。",
+  "name": "__MSG_extension_name__",
+  "description": "__MSG_extension_description__",
+  "default_locale": "en",
   "version": "1.0.0",
   "icons": {
     "48": "icon-48.png",
@@ -11,7 +12,7 @@
     "512": "icon-512.png"
   },
   "background": {
-    "scripts": ["matcher.js", "background.js"],
+    "scripts": ["matcher.js", "i18n.js", "background.js"],
     "persistent": false
   },
   "content_scripts": [
@@ -24,12 +25,12 @@
         "*://*.facebook.com/*",
         "*://*.reddit.com/*"
       ],
-      "js": ["matcher.js", "logic.js", "adapters/youtube.js", "content.js"],
+      "js": ["matcher.js", "logic.js", "i18n.js", "adapters/youtube.js", "content.js"],
       "run_at": "document_start"
     }
   ],
   "action": {
-    "default_title": "Short Blocker",
+    "default_title": "__MSG_action_title__",
     "default_popup": "popup.html"
   },
   "permissions": ["nativeMessaging", "storage", "activeTab"],

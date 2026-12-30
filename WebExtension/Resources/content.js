@@ -6,8 +6,10 @@
 
   const Matcher = globalThis.ShortBlockMatcher;
   const Logic = globalThis.ShortBlockLogic;
+  const I18n = globalThis.ShortBlockI18n;
   const api = globalThis.browser ?? globalThis.chrome;
-  if (!Matcher || !Logic || !api || window.top !== window) return;
+  if (!Matcher || !Logic || !I18n || !api || window.top !== window) return;
+  const t = I18n.t;
 
   const STORAGE_KEY = "shortblock";
   const RECOVERY_KEY = "shortblock:recovery";
@@ -134,7 +136,7 @@
     if (sessionGet(NOTICE_KEY) !== "1") return;
     sessionSet(NOTICE_KEY, null);
     if (!isBlocked(location.href)) {
-      showToast("Short Blocker: ブロック対象のページだったため、元のページに戻りました");
+      showToast(t("toast_returned"));
     }
   }
 
@@ -180,14 +182,14 @@
     panel.className = "panel";
     panel.setAttribute("role", "alertdialog");
     panel.setAttribute("aria-modal", "true");
-    panel.setAttribute("aria-label", "Short Blocker によりブロックされています");
+    panel.setAttribute("aria-label", t("overlay_label"));
+    panel.lang = I18n.language();
     panel.tabIndex = -1;
 
     const title = document.createElement("h1");
-    title.textContent = "このページはブロックされています";
+    title.textContent = t("overlay_title");
     const body = document.createElement("p");
-    body.textContent =
-      "Short Blocker でブロックしているページです。解除するには、Short Blocker アプリでルールをオフにしてください。";
+    body.textContent = t("overlay_body");
 
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -196,7 +198,7 @@
     if (history.length > 1) {
       const back = document.createElement("button");
       back.className = "secondary";
-      back.textContent = "前のページに戻る";
+      back.textContent = t("overlay_back");
       back.addEventListener("click", () => history.back());
       actions.append(back);
     }
@@ -204,7 +206,7 @@
     const home = location.origin + "/";
     if (!isBlocked(home)) {
       const top = document.createElement("button");
-      top.textContent = "トップページへ";
+      top.textContent = t("overlay_home");
       top.addEventListener("click", () => location.replace(home));
       actions.append(top);
     }
@@ -214,7 +216,7 @@
       panel.append(actions);
     } else {
       const hint = document.createElement("p");
-      hint.textContent = "このタブを閉じてください。";
+      hint.textContent = t("overlay_close_tab");
       panel.append(hint);
     }
     shadow.append(style, panel);
@@ -256,7 +258,7 @@
     if (!isBlocked(destination)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    showToast("Short Blocker: このリンクはブロックされています");
+    showToast(t("toast_link_blocked"));
   }
 
   function showToast(text) {
@@ -267,6 +269,7 @@
     const toast = document.createElement("div");
     toast.setAttribute("data-shortblock", "toast");
     toast.setAttribute("role", "status");
+    toast.lang = I18n.language();
     toast.textContent = text;
     toast.style.cssText =
       "all: initial; position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%);" +

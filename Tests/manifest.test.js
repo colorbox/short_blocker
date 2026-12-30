@@ -68,7 +68,13 @@ test("Bundle ID の既定値が Xcode の設定と fastlane で一致してい�
   }
 });
 
-test("manifest の説明は Safari の上限（112 文字）に収まる", () => {
-  assert.ok([...manifest.description].length <= 112);
-  assert.ok([...manifest.name].length <= 45);
+test("manifest の名前と説明は、どの言語でも Safari の上限（45 文字 / 112 文字）に収まる", () => {
+  const locales = path.join(root, "WebExtension/Resources/_locales");
+  assert.equal(manifest.name, "__MSG_extension_name__");
+  assert.equal(manifest.description, "__MSG_extension_description__");
+  for (const locale of fs.readdirSync(locales)) {
+    const messages = JSON.parse(fs.readFileSync(path.join(locales, locale, "messages.json"), "utf8"));
+    assert.ok([...messages.extension_description.message].length <= 112, `${locale}: 説明が長い`);
+    assert.ok([...messages.extension_name.message].length <= 45, `${locale}: 名前が長い`);
+  }
 });
