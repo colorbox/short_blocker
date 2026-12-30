@@ -17,15 +17,15 @@ struct OnboardingView: View {
                 }
 
                 Section {
-                    Step(number: 1, text: "下のボタンで「設定」アプリを開く")
-                    Step(number: 2, text: "一覧に戻り、「アプリ」>「Safari」>「機能拡張」を開く")
-                    Step(number: 3, text: "「Short Blocker」をオンにする")
+                    Step(number: 1, text: String(localized: "下のボタンで「設定」アプリを開く"))
+                    Step(number: 2, text: String(localized: "一覧に戻り、「アプリ」>「Safari」>「機能拡張」を開く"))
+                    Step(number: 3, text: String(localized: "「Short Blocker」をオンにする"))
                     settingsButton
                     switch store.contentBlockerEnabled {
                     case true?:
-                        StatusLabel(text: "オンになっています", symbol: "checkmark.circle.fill", tint: .green)
+                        StatusLabel(text: String(localized: "オンになっています"), symbol: "checkmark.circle.fill", tint: .green)
                     case false?:
-                        StatusLabel(text: "まだオンになっていません", symbol: "exclamationmark.triangle.fill", tint: .orange)
+                        StatusLabel(text: String(localized: "まだオンになっていません"), symbol: "exclamationmark.triangle.fill", tint: .orange)
                     case nil:
                         EmptyView()
                     }
@@ -36,8 +36,8 @@ struct OnboardingView: View {
                 }
 
                 Section {
-                    Step(number: 1, text: "同じ「機能拡張」の画面で「Short Blocker サイト内ガード」を開き、「機能拡張を許可」をオンにする")
-                    Step(number: 2, text: "その下に並ぶ youtube.com などを、「確認」から「許可」に変える")
+                    Step(number: 1, text: String(localized: "同じ「機能拡張」の画面で「Short Blocker サイト内ガード」を開き、「機能拡張を許可」をオンにする"))
+                    Step(number: 2, text: String(localized: "その下に並ぶ youtube.com などを、「確認」から「許可」に変える"))
                     Text("「許可」は、Short Blocker がそのサイトで働けるようにする、という意味です。サイトを見られるようにする設定ではありません。「確認」や「拒否」のままではブロックできません。")
                         .font(.callout.weight(.semibold))
                     settingsButton
@@ -60,13 +60,14 @@ struct OnboardingView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     // ブロックがまだ有効でないうちは、設定が済んだと誤解させない。
-                    Button(store.contentBlockerEnabled == true ? "完了" : "あとで設定する", action: onFinish)
+                    Button(store.contentBlockerEnabled == true ? String(localized: "完了") : String(localized: "あとで設定する"), action: onFinish)
+                        .accessibilityIdentifier("onboarding.finish")
                 }
             }
             .task { await store.refresh() }
             .onChange(of: store.contentBlockerEnabled) { _, enabled in
                 if enabled == true {
-                    AccessibilityNotification.Announcement("Short Blocker がオンになりました").post()
+                    AccessibilityNotification.Announcement(String(localized: "Short Blocker がオンになりました")).post()
                 }
             }
         }
@@ -82,13 +83,13 @@ struct OnboardingView: View {
         let status = store.siteGuardStatus()
         if !status.unconfirmed.isEmpty {
             StatusLabel(
-                text: "まだ確認できていません: \(status.unconfirmed.joined(separator: "、"))。手順のあと、Safari でそのサイトを一度開いてください。",
+                text: String(localized: "まだ確認できていません: \(ListSeparator.join(status.unconfirmed))。手順のあと、Safari でそのサイトを一度開いてください。"),
                 symbol: "exclamationmark.triangle.fill",
                 tint: .orange
             )
         } else if !status.confirmed.isEmpty {
             StatusLabel(
-                text: "動作を確認しました: \(status.confirmed.joined(separator: "、"))",
+                text: String(localized: "動作を確認しました: \(ListSeparator.join(status.confirmed))"),
                 symbol: "checkmark.circle.fill",
                 tint: .green
             )
@@ -124,5 +125,12 @@ struct StatusLabel: View {
         } icon: {
             Image(systemName: symbol).foregroundStyle(tint)
         }
+    }
+}
+
+/// サイト名などを並べるときの区切り（日本語は「、」、英語は ", "）。
+enum ListSeparator {
+    static func join(_ items: [String]) -> String {
+        items.joined(separator: String(localized: "、"))
     }
 }

@@ -30,7 +30,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     private static func respond(to message: Any?) async -> [String: Any] {
         guard let storage = try? SharedStorage.appGroup() else {
-            return ["ok": false, "error": "storage-unavailable", "message": "共有領域を利用できません。"]
+            return ["ok": false, "error": "storage-unavailable", "message": String(localized: "共有領域を利用できません。")]
         }
         let pipeline = RulePipeline(storage: storage, reloader: SafariContentBlockerReloader())
         return await ExtensionMessageRouter(pipeline: pipeline).handle(message)

@@ -3,7 +3,7 @@ options:
   minimumXcodeGenVersion: "2.46.0"
   deploymentTarget:
     iOS: "18.0"
-  developmentLanguage: ja
+  developmentLanguage: en
   createIntermediateGroups: true
   groupSortPosition: top
 
@@ -15,6 +15,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
@@ -115,15 +117,20 @@ targets:
       - path: WebExtension/Resources
         excludes:
           - "adapters/**"
+          - "_locales/**"
         buildPhase: resources
       - path: WebExtension/Resources/adapters
+        type: folder
+        buildPhase: resources
+      # 言語別の messages.json。フォルダ構造のまま入れる（平坦化すると同名ファイルが衝突する）。
+      - path: WebExtension/Resources/_locales
         type: folder
         buildPhase: resources
       - path: Shared
     info:
       path: WebExtension/Info.plist
       properties:
-        CFBundleDisplayName: Short Blocker サイト内ガード
+        CFBundleDisplayName: Short Blocker Site Guard
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SBAppGroupIdentifier: $(SB_APP_GROUP)

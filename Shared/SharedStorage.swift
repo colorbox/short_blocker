@@ -16,9 +16,9 @@ struct SharedStorage: Sendable {
         var errorDescription: String? {
             switch self {
             case .appGroupUnavailable(let identifier):
-                return "App Group（\(identifier)）を利用できません。署名と Capability の設定を確認してください。"
+                return String(localized: "App Group（\(identifier)）を利用できません。署名と Capability の設定を確認してください。")
             case .lockFailed:
-                return "ほかの処理が設定を書き込み中のため、変更できませんでした。少し待ってからもう一度お試しください。"
+                return String(localized: "ほかの処理が設定を書き込み中のため、変更できませんでした。少し待ってからもう一度お試しください。")
             }
         }
     }

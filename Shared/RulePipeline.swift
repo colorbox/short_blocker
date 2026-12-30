@@ -26,11 +26,11 @@ enum PipelineError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .configurationUnreadable(let reason):
-            return "保存したルールを読み込めないため変更できません（\(reason)）。"
+            return String(localized: "保存したルールを読み込めないため変更できません（\(reason)）。")
         case .resetNotNeeded:
-            return "保存したルールは正常に読み込めました。初期化は行っていません。"
+            return String(localized: "保存したルールは正常に読み込めました。初期化は行っていません。")
         case .ruleNotFound:
-            return "このルールは見つかりませんでした。すでに削除されている可能性があります。"
+            return String(localized: "このルールは見つかりませんでした。すでに削除されている可能性があります。")
         }
     }
 }
@@ -61,7 +61,7 @@ struct RulePipeline: Sendable {
 
         struct SchemaProbe: Decodable { let schemaVersion: Int }
         guard let probe = try? SharedStorage.decoder.decode(SchemaProbe.self, from: data) else {
-            return .corrupted("JSON として解釈できません")
+            return .corrupted(String(localized: "JSON として解釈できません"))
         }
         guard probe.schemaVersion <= RuleConfiguration.currentSchemaVersion else {
             return .unsupportedSchema(probe.schemaVersion)
@@ -69,7 +69,7 @@ struct RulePipeline: Sendable {
         do {
             return .loaded(try migrate(data, from: probe.schemaVersion))
         } catch {
-            return .corrupted("設定の内容が不正です")
+            return .corrupted(String(localized: "設定の内容が不正です"))
         }
     }
 
@@ -96,7 +96,7 @@ struct RulePipeline: Sendable {
             case .missing: configuration = .empty
             case .unreadable(let reason), .corrupted(let reason): throw PipelineError.configurationUnreadable(reason)
             case .unsupportedSchema(let version):
-                throw PipelineError.configurationUnreadable("新しいバージョンの形式 v\(version)")
+                throw PipelineError.configurationUnreadable(String(localized: "新しいバージョンの形式 v\(version)"))
             }
             let previousRevision = configuration.revision
             try mutate(&configuration)
@@ -135,7 +135,7 @@ struct RulePipeline: Sendable {
     func recompile() throws -> Committed {
         try storage.withLock {
             guard case .loaded(let configuration) = loadConfiguration() else {
-                throw PipelineError.configurationUnreadable("設定がありません")
+                throw PipelineError.configurationUnreadable(String(localized: "設定がありません"))
             }
             let compiled = try RuleCompiler.compile(configuration)
             try storage.write(compiled, to: storage.activeRulesURL)
@@ -198,7 +198,7 @@ struct RulePipeline: Sendable {
                     do {
                         try storage.write(committed.compiledRules, to: storage.lastKnownGoodURL)
                     } catch {
-                        return .failed("適用したルールの控えを保存できませんでした。")
+                        return .failed(String(localized: "適用したルールの控えを保存できませんでした。"))
                     }
                     return .recorded(recordLocked(revision: revision) { _ in
                         AppliedState(status: .applied, appliedRevision: revision, attemptedRevision: revision, message: nil, updatedAt: now())
@@ -208,7 +208,7 @@ struct RulePipeline: Sendable {
                 guard isLatest(revision) else { return .superseded }
                 try storage.write(committed.compiledRules, to: storage.activeRulesURL)
                 return .rewritten
-            }) ?? .failed("適用結果を確認できませんでした。")
+            }) ?? .failed(String(localized: "適用結果を確認できませんでした。"))
 
             switch check {
             case .recorded(let state):
@@ -216,10 +216,10 @@ struct RulePipeline: Sendable {
             case .superseded:
                 return loadAppliedState() ?? AppliedState(
                     status: .unknown, appliedRevision: nil, attemptedRevision: revision,
-                    message: "より新しい設定が保存されています。", updatedAt: now()
+                    message: String(localized: "より新しい設定が保存されています。"), updatedAt: now()
                 )
             case .rewritten:
-                lastError = "反映の途中でルールが書き換えられました。"
+                lastError = String(localized: "反映の途中でルールが書き換えられました。")
                 continue
             case .failed(let message):
                 return record(revision: revision) { _ in
@@ -228,7 +228,7 @@ struct RulePipeline: Sendable {
             }
         }
 
-        let reason = lastError ?? "Safari に反映できませんでした。"
+        let reason = lastError ?? String(localized: "Safari に反映できませんでした。")
         enum Restore { case restored, skipped, unreadable }
         let restore: Restore = (try? storage.withLock { () -> Restore in
             // 候補ルールがこの適用のものでなければ（より新しい候補など）、巻き戻さない。
@@ -286,7 +286,7 @@ struct RulePipeline: Sendable {
             status: .unknown,
             appliedRevision: nil,
             attemptedRevision: revision,
-            message: "適用結果を保存できませんでした。",
+            message: String(localized: "適用結果を保存できませんでした。"),
             updatedAt: now()
         )
     }

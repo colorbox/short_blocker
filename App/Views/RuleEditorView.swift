@@ -18,9 +18,11 @@ struct RuleEditorView: View {
         Form {
             Section {
                 TextField("https://www.youtube.com/shorts/…", text: $urlInput)
+                    .accessibilityIdentifier("editor.url")
                     .urlInputStyle()
                     .onSubmit(extractFromURL)
                 Button("この URL から入力する", action: extractFromURL)
+                    .accessibilityIdentifier("editor.extract")
                     .disabled(urlInput.trimmingCharacters(in: .whitespaces).isEmpty)
                 if let urlError { ErrorText(urlError) }
             } header: {
@@ -33,7 +35,7 @@ struct RuleEditorView: View {
                 Section {
                     Picker("どこまでブロックしますか？", selection: $draft.path) {
                         ForEach(Array(pathCandidates.enumerated()), id: \.element) { index, candidate in
-                            Text(index == 0 ? "\(candidate) で始まるすべてのページ（おすすめ）" : "\(candidate) とその先だけ")
+                            Text(index == 0 ? String(localized: "\(candidate) で始まるすべてのページ（おすすめ）") : String(localized: "\(candidate) とその先だけ"))
                                 .tag(candidate)
                         }
                     }
@@ -52,7 +54,7 @@ struct RuleEditorView: View {
                 if let message = draft.message(for: .host) { ErrorText(message) }
                 // verbatim: 「www.」がリンクとして青く表示されないようにする。
                 Toggle(isOn: $draft.includeSubdomains) {
-                    Text(verbatim: "www. や m. が付いたアドレスも対象にする")
+                    Text(verbatim: String(localized: "www. や m. が付いたアドレスも対象にする"))
                 }
 
                 LabeledContent("ページの場所") {
@@ -79,6 +81,7 @@ struct RuleEditorView: View {
 
             Section {
                 TextField("試したい URL", text: $testURL)
+                    .accessibilityIdentifier("editor.testURL")
                     .urlInputStyle()
                 previewResult
             } header: {
@@ -112,11 +115,12 @@ struct RuleEditorView: View {
                 }
             }
         }
-        .navigationTitle(draft.isEditing ? "ルールを編集" : "ルールを追加")
+        .navigationTitle(draft.isEditing ? String(localized: "ルールを編集") : String(localized: "ルールを追加"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("キャンセル") { dismiss() }
+                    .accessibilityIdentifier("editor.cancel")
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("保存", action: save)
@@ -132,7 +136,7 @@ struct RuleEditorView: View {
     /// サイト内リンクのブロック（Web Extension）が働かないサイトであることの注意。
     private var unsupportedSiteNote: String? {
         guard let rule = builtRule, SupportedSites.site(forHost: rule.host) == nil else { return nil }
-        return "このサイトでは、アドレスを直接開いた場合はブロックされますが、サイト内のリンクから開いた場合はブロックできないことがあります。"
+        return String(localized: "このサイトでは、アドレスを直接開いた場合はブロックされますが、サイト内のリンクから開いた場合はブロックできないことがあります。")
     }
 
     @ViewBuilder private var previewResult: some View {
@@ -217,9 +221,9 @@ struct VerdictView: View {
             VStack(alignment: .leading, spacing: 6) {
                 switch evaluation.verdict {
                 case .block:
-                    StatusLabel(text: "ブロックされます", symbol: "hand.raised.fill", tint: .red)
+                    StatusLabel(text: String(localized: "ブロックされます"), symbol: "hand.raised.fill", tint: .red)
                 case .allow:
-                    StatusLabel(text: "ブロックされません", symbol: "checkmark.circle.fill", tint: .green)
+                    StatusLabel(text: String(localized: "ブロックされません"), symbol: "checkmark.circle.fill", tint: .green)
                 }
                 Text("判定に使った値: \(evaluation.url.host)\(evaluation.url.path)")
                     .font(.footnote.monospaced())

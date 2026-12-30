@@ -16,14 +16,14 @@ struct PresetListView: View {
                         Text("ブロックされるページ")
                             .font(.footnote.weight(.semibold))
                         ForEach(preset.blockedDescription, id: \.self) { line in
-                            Text("・" + line).font(.footnote)
+                            Text(verbatim: "• " + line).font(.footnote)
                         }
                     }
 
                     if !preset.notes.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(preset.notes, id: \.self) { note in
-                                Text("※ " + note)
+                                Text("※ \(note)")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
@@ -37,6 +37,7 @@ struct PresetListView: View {
                         Button("「\(preset.title)」をブロックする") {
                             attempt { try store.addPreset(preset) }
                         }
+                        .accessibilityIdentifier("preset.add.\(preset.id)")
                     }
 
                     // ルールを追加していないサイトで入口だけ隠しても意味がないので、追加後にだけ出す。
@@ -62,6 +63,7 @@ struct PresetListView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("閉じる") { dismiss() }
+                    .accessibilityIdentifier("presets.close")
             }
         }
         .disabled(store.loadProblem != nil)

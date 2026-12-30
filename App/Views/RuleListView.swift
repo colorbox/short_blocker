@@ -19,7 +19,7 @@ struct RuleListView: View {
             if let warning = store.storageWarning {
                 Section {
                     ProblemLabel(
-                        text: "アプリの設定に問題があり、Safari にルールを渡せません。アプリを入れ直しても直らない場合は、開発者にお問い合わせください。",
+                        text: String(localized: "アプリの設定に問題があり、Safari にルールを渡せません。アプリを入れ直しても直らない場合は、開発者にお問い合わせください。"),
                         detail: warning
                     )
                 }
@@ -33,7 +33,7 @@ struct RuleListView: View {
             if showsFirstRuleHint {
                 Section {
                     StatusLabel(
-                        text: "追加しました。Safari で youtube.com/shorts を開いて、ブロックされるか確かめてください。",
+                        text: String(localized: "追加しました。Safari で youtube.com/shorts を開いて、ブロックされるか確かめてください。"),
                         symbol: "checkmark.circle.fill",
                         tint: .green
                     )
@@ -65,14 +65,19 @@ struct RuleListView: View {
             ToolbarItem(placement: .topBarLeading) {
                 Menu {
                     Button("ブロックされるか試す", systemImage: "magnifyingglass") { showsPreview = true }
+                        .accessibilityIdentifier("menu.preview")
                     Button("ブロックできるサイト一覧", systemImage: "square.stack") { showsPresets = true }
+                        .accessibilityIdentifier("menu.presets")
                     Button("設定ガイド", systemImage: "questionmark.circle") { showsOnboarding = true }
+                        .accessibilityIdentifier("menu.guide")
                 } label: {
                     Label("メニュー", systemImage: "ellipsis.circle")
                 }
+                .accessibilityIdentifier("home.menu")
             }
             ToolbarItem(placement: .primaryAction) {
                 Button("ルールを追加", systemImage: "plus") { editorDraft = RuleDraft() }
+                    .accessibilityIdentifier("home.add")
                     .disabled(store.loadProblem != nil)
             }
         }
@@ -144,19 +149,19 @@ struct RuleListView: View {
             switch problem {
             case .unreadable(let reason):
                 ProblemLabel(
-                    text: "保存したルールを読み込めませんでした。Safari では前回のルールが引き続き使われます。画面を下に引いて、もう一度読み込んでください。",
+                    text: String(localized: "保存したルールを読み込めませんでした。Safari では前回のルールが引き続き使われます。画面を下に引いて、もう一度読み込んでください。"),
                     detail: reason
                 )
             case .corrupted(let reason):
                 ProblemLabel(
-                    text: "保存したルールが壊れていて読み込めません。Safari では前回のルールが引き続き使われます。直らない場合は、下のボタンで初期化してください。",
+                    text: String(localized: "保存したルールが壊れていて読み込めません。Safari では前回のルールが引き続き使われます。直らない場合は、下のボタンで初期化してください。"),
                     detail: reason
                 )
                 Button("ルールを初期化してやり直す", role: .destructive) { confirmsReset = true }
             case .unsupportedSchema(let version):
                 ProblemLabel(
-                    text: "このルールは新しいバージョンのアプリで作成されています。App Store でアプリを更新してください。",
-                    detail: "形式 v\(version)"
+                    text: String(localized: "このルールは新しいバージョンのアプリで作成されています。App Store でアプリを更新してください。"),
+                    detail: String(localized: "形式 v\(version)")
                 )
             }
         }
@@ -164,8 +169,8 @@ struct RuleListView: View {
 
     private var deleteTitle: String {
         pendingDelete.count == 1
-            ? "「\(pendingDelete[0].displayName)」を削除しますか？"
-            : "\(pendingDelete.count) 件のルールを削除しますか？"
+            ? String(localized: "「\(pendingDelete[0].displayName)」を削除しますか？")
+            : String(localized: "\(pendingDelete.count) 件のルールを削除しますか？")
     }
 
     private var deleteBinding: Binding<Bool> {
@@ -238,9 +243,11 @@ private struct RuleRow: View {
     }
 
     private var detail: String {
-        var text = rule.host + rule.path
-        text += rule.match == .subtree ? " で始まるページ" : " のみ"
-        if !rule.includeSubdomains { text += "（www. などは対象外）" }
+        let location = rule.host + rule.path
+        var text = rule.match == .subtree
+            ? String(localized: "\(location) で始まるページ")
+            : String(localized: "\(location) のみ")
+        if !rule.includeSubdomains { text += String(localized: "（www. などは対象外）") }
         return text
     }
 }
@@ -269,8 +276,8 @@ private struct StatusSection: View {
             } else {
                 // 停止中に「オン」「反映済み」の緑の表示が並ぶと、ブロックされていると誤解する。
                 StatusRow(
-                    title: "ブロックを停止中です",
-                    detail: "ルールは残っていますが、どのページもブロックされません。",
+                    title: String(localized: "ブロックを停止中です"),
+                    detail: String(localized: "ルールは残っていますが、どのページもブロックされません。"),
                     symbol: "pause.circle.fill",
                     tint: .orange
                 )
@@ -285,16 +292,16 @@ private struct StatusSection: View {
     @ViewBuilder private var contentBlockerRow: some View {
         switch store.contentBlockerEnabled {
         case true?:
-            StatusRow(title: "ブロックの機能拡張", detail: "Safari の機能拡張「Short Blocker」はオンになっています。", symbol: "checkmark.circle.fill", tint: .green)
+            StatusRow(title: String(localized: "ブロックの機能拡張"), detail: String(localized: "Safari の機能拡張「Short Blocker」はオンになっています。"), symbol: "checkmark.circle.fill", tint: .green)
         case false?:
             StatusRow(
-                title: "ブロックの機能拡張",
-                detail: "Safari の機能拡張「Short Blocker」がオフです。このままではブロックされません。",
+                title: String(localized: "ブロックの機能拡張"),
+                detail: String(localized: "Safari の機能拡張「Short Blocker」がオフです。このままではブロックされません。"),
                 symbol: "exclamationmark.triangle.fill",
                 tint: .orange
             )
         case nil:
-            StatusRow(title: "ブロックの機能拡張", detail: "機能拡張「Short Blocker」の状態を確認できません。画面を下に引いて更新してください。", symbol: "questionmark.circle.fill", tint: .secondary)
+            StatusRow(title: String(localized: "ブロックの機能拡張"), detail: String(localized: "機能拡張「Short Blocker」の状態を確認できません。画面を下に引いて更新してください。"), symbol: "questionmark.circle.fill", tint: .secondary)
         }
     }
 
@@ -303,40 +310,40 @@ private struct StatusSection: View {
         case .notSaved:
             EmptyView()
         case .applying:
-            StatusRow(title: "ルールの反映", detail: "Safari に反映しています…", symbol: "arrow.triangle.2.circlepath", tint: .secondary)
+            StatusRow(title: String(localized: "ルールの反映"), detail: String(localized: "Safari に反映しています…"), symbol: "arrow.triangle.2.circlepath", tint: .secondary)
         case .applied:
             if store.contentBlockerEnabled == false {
                 StatusRow(
-                    title: "ルールの反映",
-                    detail: "ルールは保存されていますが、機能拡張「Short Blocker」がオフのためブロックされません。",
+                    title: String(localized: "ルールの反映"),
+                    detail: String(localized: "ルールは保存されていますが、機能拡張「Short Blocker」がオフのためブロックされません。"),
                     symbol: "exclamationmark.triangle.fill",
                     tint: .orange
                 )
             } else {
-                StatusRow(title: "ルールの反映", detail: "ルールは Safari に反映済みです。", symbol: "checkmark.circle.fill", tint: .green)
+                StatusRow(title: String(localized: "ルールの反映"), detail: String(localized: "ルールは Safari に反映済みです。"), symbol: "checkmark.circle.fill", tint: .green, identifier: "status.applied")
             }
         case .pending:
-            StatusRow(title: "ルールの反映", detail: "まだ Safari に反映されていません。", symbol: "clock.fill", tint: .orange)
+            StatusRow(title: String(localized: "ルールの反映"), detail: String(localized: "まだ Safari に反映されていません。"), symbol: "clock.fill", tint: .orange)
             retryButton
         case .failed(let message):
             StatusRow(
-                title: "ルールの反映",
-                detail: "反映に失敗しました。Safari では、前回反映できたルールが使われています。" + (message.map { "\n\($0)" } ?? ""),
+                title: String(localized: "ルールの反映"),
+                detail: String(localized: "反映に失敗しました。Safari では、前回反映できたルールが使われています。") + (message.map { "\n\($0)" } ?? ""),
                 symbol: "xmark.octagon.fill",
                 tint: .red
             )
             retryButton
         case .unknown(let message):
             StatusRow(
-                title: "ルールの反映",
-                detail: "Safari に反映できたか確認できません。「もう一度反映する」を押してください。" + (message.map { "\n\($0)" } ?? ""),
+                title: String(localized: "ルールの反映"),
+                detail: String(localized: "Safari に反映できたか確認できません。「もう一度反映する」を押してください。") + (message.map { "\n\($0)" } ?? ""),
                 symbol: "questionmark.circle.fill",
                 tint: .red
             )
             retryButton
         }
         if let error = store.lastApplyError {
-            StatusRow(title: "反映をやり直せませんでした", detail: error, symbol: "xmark.octagon.fill", tint: .red)
+            StatusRow(title: String(localized: "反映をやり直せませんでした"), detail: error, symbol: "xmark.octagon.fill", tint: .red)
         }
     }
 
@@ -350,17 +357,18 @@ private struct StatusSection: View {
         let status = store.siteGuardStatus()
         if !status.unconfirmed.isEmpty {
             StatusRow(
-                title: "サイト内リンクのブロック",
-                detail: "未確認: \(status.unconfirmed.joined(separator: "、"))\nこのままでは、YouTube のトップページからショートを開くような、サイト内のリンクからの移動はブロックされません。Safari の機能拡張で「Short Blocker サイト内ガード」をオンにし、このサイトを「許可」にしてから、Safari で一度開いてください。「許可」は、Short Blocker がそのサイトで働けるようにする設定です。",
+                title: String(localized: "サイト内リンクのブロック"),
+                detail: String(localized: "未確認: \(ListSeparator.join(status.unconfirmed))\nこのままでは、YouTube のトップページからショートを開くような、サイト内のリンクからの移動はブロックされません。Safari の機能拡張で「Short Blocker サイト内ガード」をオンにし、このサイトを「許可」にしてから、Safari で一度開いてください。「許可」は、Short Blocker がそのサイトで働けるようにする設定です。"),
                 symbol: "exclamationmark.triangle.fill",
                 tint: .orange
             )
         } else if !status.confirmed.isEmpty {
             StatusRow(
-                title: "サイト内リンクのブロック",
-                detail: "動作を確認済み: \(status.confirmed.joined(separator: "、"))",
+                title: String(localized: "サイト内リンクのブロック"),
+                detail: String(localized: "動作を確認済み: \(ListSeparator.join(status.confirmed))"),
                 symbol: "checkmark.circle.fill",
-                tint: .green
+                tint: .green,
+                identifier: "status.siteGuard.confirmed"
             )
         }
     }
@@ -371,6 +379,8 @@ private struct StatusRow: View {
     let detail: String
     let symbol: String
     let tint: Color
+    /// UI テストが言語に関係なく探すための識別子。
+    var identifier: String?
 
     var body: some View {
         Label {
@@ -385,5 +395,6 @@ private struct StatusRow: View {
                 .foregroundStyle(tint)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(identifier ?? "")
     }
 }

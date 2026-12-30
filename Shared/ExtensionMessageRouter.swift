@@ -10,7 +10,7 @@ struct ExtensionMessageRouter: Sendable {
 
     func handle(_ message: Any?) async -> [String: Any] {
         guard let body = message as? [String: Any], let type = body["type"] as? String else {
-            return failure("invalid-message", "メッセージの形式が不正です。")
+            return failure("invalid-message", String(localized: "メッセージの形式が不正です。"))
         }
         switch type {
         case "getConfiguration":
@@ -21,7 +21,7 @@ struct ExtensionMessageRouter: Sendable {
         case "addRule":
             return await addRule(body)
         default:
-            return failure("unknown-type", "未対応のメッセージです。")
+            return failure("unknown-type", String(localized: "未対応のメッセージです。"))
         }
     }
 
@@ -32,8 +32,8 @@ struct ExtensionMessageRouter: Sendable {
         case .loaded(let loaded): configuration = loaded
         case .missing: configuration = .empty
         case .unreadable, .corrupted:
-            return failure("corrupted", "ルールを読み込めません。Short Blocker アプリを開いて確認してください。")
-        case .unsupportedSchema: return failure("unsupported-schema", "Short Blocker アプリを更新してください。")
+            return failure("corrupted", String(localized: "ルールを読み込めません。Short Blocker アプリを開いて確認してください。"))
+        case .unsupportedSchema: return failure("unsupported-schema", String(localized: "Short Blocker アプリを更新してください。"))
         }
 
         var response: [String: Any] = [
@@ -67,7 +67,7 @@ struct ExtensionMessageRouter: Sendable {
     private func addRule(_ body: [String: Any]) async -> [String: Any] {
         guard let host = body["host"] as? String, let path = body["path"] as? String,
               host.utf8.count <= Self.maxStringLength, path.utf8.count <= Self.maxStringLength
-        else { return failure("invalid-message", "ホストまたはパスが不正です。") }
+        else { return failure("invalid-message", String(localized: "ホストまたはパスが不正です。")) }
 
         let match = (body["match"] as? String).flatMap(PathMatch.init(rawValue:)) ?? .subtree
         let includeSubdomains = body["includeSubdomains"] as? Bool ?? true

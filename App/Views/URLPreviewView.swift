@@ -10,6 +10,7 @@ struct URLPreviewView: View {
         Form {
             Section {
                 TextField("https://www.youtube.com/shorts/abc", text: $urlText)
+                    .accessibilityIdentifier("preview.url")
                     .urlInputStyle()
             } header: {
                 Text("試したい URL")
@@ -39,6 +40,7 @@ struct URLPreviewView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("閉じる") { dismiss() }
+                    .accessibilityIdentifier("preview.close")
             }
         }
     }

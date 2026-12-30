@@ -9,9 +9,9 @@ enum RuleCompiler {
         var errorDescription: String? {
             switch self {
             case .nonASCII(let value):
-                return "ルールに ASCII 以外の文字が残っています: \(value)"
+                return String(localized: "ルールに ASCII 以外の文字が残っています: \(value)")
             case .invalidStructure(let reason):
-                return "生成したルールの構造が不正です: \(reason)"
+                return String(localized: "生成したルールの構造が不正です: \(reason)")
             }
         }
     }
@@ -95,16 +95,16 @@ enum RuleCompiler {
     /// Safari に渡す前の JSON 構造検証。
     static func validateStructure(_ data: Data) throws {
         guard let array = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
-            throw CompileError.invalidStructure("トップレベルがオブジェクトの配列ではありません")
+            throw CompileError.invalidStructure(String(localized: "トップレベルがオブジェクトの配列ではありません"))
         }
-        guard !array.isEmpty else { throw CompileError.invalidStructure("ルールが 1 件もありません") }
+        guard !array.isEmpty else { throw CompileError.invalidStructure(String(localized: "ルールが 1 件もありません")) }
         for item in array {
             guard let trigger = item["trigger"] as? [String: Any],
                   let filter = trigger["url-filter"] as? String, !filter.isEmpty,
                   filter.unicodeScalars.allSatisfy(\.isASCII)
-            else { throw CompileError.invalidStructure("trigger.url-filter が不正です") }
+            else { throw CompileError.invalidStructure(String(localized: "trigger.url-filter が不正です")) }
             guard let action = item["action"] as? [String: Any], action["type"] as? String == "block" else {
-                throw CompileError.invalidStructure("action.type が不正です")
+                throw CompileError.invalidStructure(String(localized: "action.type が不正です"))
             }
         }
     }
