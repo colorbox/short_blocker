@@ -1,0 +1,40 @@
+在 Safari 中屏蔽 YouTube Shorts，YouTube 的其他功能照常使用。
+Short Blocker 只屏蔽 youtube.com 的 /shorts 部分，普通视频、搜索和订阅内容都不受影响。
+Instagram Reels、Facebook Reels、TikTok 等短视频页面也可以一键添加。
+
+工作原理：只屏蔽网站的某个部分
+Short Blocker 不会屏蔽整个网站，而是按“网站 + URL 路径”屏蔽其中的特定位置。不只是短视频，任何你不想打开的页面都可以这样处理。
+• 按网站和路径屏蔽（例如 youtube.com 的 /shorts）
+• 可选择“该路径下的全部内容”或“仅此页面”
+• 可选择是否包含以 www. 或 m. 开头的地址
+• 粘贴页面的 URL 即可创建规则
+• 每条规则可单独开关，也可一键全部暂停
+• 输入 URL，当场确认是否会被屏蔽
+
+可一键添加的网站
+• YouTube Shorts
+• Instagram Reels
+• Facebook Reels
+• TikTok（整个网站）
+• Instagram“探索”
+• X“探索”
+• Reddit 的 r/all 和 r/popular
+
+站内链接同样有效
+YouTube 这类网站在切换画面时不会重新加载页面。启用扩展“Short Blocker 站内防护”后，一旦打开被屏蔽的画面，就会自动返回上一页。在 YouTube 上还可以隐藏 Shorts 的入口。支持的网站：YouTube、Instagram、Facebook、X、Reddit。
+
+隐私
+• 不收集、不发送你的浏览记录和打开过的页面 URL
+• 无需注册账号
+• 规则只保存在你的设备上
+• 没有广告
+• 为了改进 App，会收集使用情况统计（使用了哪些功能），其中不包含规则内容和 URL
+
+使用须知
+• 需要在“设置”App 中启用两个 Safari 扩展，App 内的指南会一步步说明。
+• 屏蔽只对 Safari 生效，不会影响 YouTube 等专用 App 或其他浏览器。
+• 本 App 不是家长控制或强制限制工具，扩展可以随时关闭。
+• 站内链接的屏蔽效果取决于网站的实现方式，被屏蔽的画面可能会短暂显示。
+
+商标
+YouTube、Instagram、Facebook、TikTok、X 和 Reddit 是其各自所有者的商标或注册商标。Short Blocker 与上述公司没有任何关联，也未获得其认可或赞助。

@@ -1,0 +1,40 @@
+Block YouTube Shorts in Safari and keep the rest of YouTube.
+Short Blocker blocks only the /shorts part of youtube.com, so regular videos, search and your subscriptions work as usual.
+Instagram Reels, Facebook Reels, TikTok and other short-video pages can be added with one tap.
+
+HOW IT WORKS: BLOCK ONE PART OF A SITE
+Instead of blocking a whole site, Short Blocker blocks a specific place on it: a site plus a URL path. It works for any page you would rather not open, not just short videos.
+• Block by site and path (for example, youtube.com and /shorts)
+• Choose "everything under this path" or "this page only"
+• Choose whether addresses starting with www. or m. are included
+• Paste the URL of a page to create a rule
+• Turn each rule on or off, or pause everything at once
+• Type a URL to check straight away whether it will be blocked
+
+ONE-TAP SITES
+• YouTube Shorts
+• Instagram Reels
+• Facebook Reels
+• TikTok (the whole site)
+• Instagram Explore
+• X Explore
+• Reddit r/all and r/popular
+
+LINKS INSIDE A SITE
+Sites like YouTube switch screens without reloading the page. Turn on the "Short Blocker Site Guard" extension and you are taken back to the previous page whenever a blocked screen opens. On YouTube it can also hide the entry points to Shorts. Supported sites: YouTube, Instagram, Facebook, X and Reddit.
+
+PRIVACY
+• Your browsing history and the URLs you open are not collected or sent
+• No account needed
+• Rules are stored only on your device
+• No ads
+• To improve the app, usage statistics (which features are used) are collected. They never include the contents of your rules or any URLs.
+
+GOOD TO KNOW
+• You need to turn on two Safari extensions in the Settings app. The in-app guide walks you through it.
+• Blocking applies to Safari. It does not affect dedicated apps such as the YouTube app, or other browsers.
+• This is not a parental control or an enforced restriction tool. The extensions can be turned off at any time.
+• Blocking of links inside a site depends on how each site is built. A blocked screen may appear for a moment.
+
+TRADEMARKS
+YouTube, Instagram, Facebook, TikTok, X and Reddit are trademarks or registered trademarks of their respective owners. Short Blocker is not affiliated with, endorsed by or sponsored by any of them.

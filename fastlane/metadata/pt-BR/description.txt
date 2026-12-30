@@ -1,0 +1,40 @@
+Bloqueie o YouTube Shorts no Safari e continue usando o resto do YouTube.
+O Short Blocker bloqueia apenas a parte /shorts de youtube.com, então os vídeos normais, a busca e as suas inscrições funcionam como sempre.
+Reels do Instagram e do Facebook, TikTok e outras páginas de vídeos curtos são adicionados com um toque.
+
+COMO FUNCIONA: BLOQUEIE SÓ UMA PARTE DO SITE
+Em vez de bloquear um site inteiro, o Short Blocker bloqueia um lugar específico: um site mais um caminho da URL. Vale para qualquer página que você prefira não abrir, não só para vídeos curtos.
+• Bloqueie por site e caminho (por exemplo, youtube.com e /shorts)
+• Escolha entre “tudo o que está abaixo deste caminho” e “somente esta página”
+• Escolha se os endereços que começam com www. ou m. são incluídos
+• Cole a URL de uma página para criar uma regra
+• Ative ou desative cada regra, ou pause tudo de uma vez
+• Digite uma URL para conferir na hora se ela será bloqueada
+
+SITES ADICIONADOS COM UM TOQUE
+• YouTube Shorts
+• Reels do Instagram
+• Reels do Facebook
+• TikTok (o site inteiro)
+• Explorar do Instagram
+• Explorar do X
+• r/all e r/popular do Reddit
+
+LINKS DENTRO DE UM SITE
+Sites como o YouTube trocam de tela sem recarregar a página. Ative a extensão “Short Blocker Guarda do site” e você volta para a página anterior sempre que uma tela bloqueada for aberta. No YouTube, ela também pode ocultar os acessos ao Shorts. Sites compatíveis: YouTube, Instagram, Facebook, X e Reddit.
+
+PRIVACIDADE
+• Seu histórico de navegação e as URLs que você abre não são coletados nem enviados
+• Não precisa de conta
+• As regras ficam guardadas somente no seu dispositivo
+• Sem anúncios
+• Para melhorar o app, são coletadas estatísticas de uso (quais recursos são usados). Elas nunca incluem o conteúdo das suas regras nem qualquer URL.
+
+BOM SABER
+• É preciso ativar duas extensões do Safari no app Ajustes. O guia dentro do app mostra o passo a passo.
+• O bloqueio vale para o Safari. Ele não afeta apps próprios, como o do YouTube, nem outros navegadores.
+• Este não é um app de controle parental nem de restrição forçada. As extensões podem ser desativadas a qualquer momento.
+• O bloqueio de links dentro de um site depende de como cada site é construído. Uma tela bloqueada pode aparecer por um instante.
+
+MARCAS
+YouTube, Instagram, Facebook, TikTok, X e Reddit são marcas comerciais ou marcas registradas de seus respectivos proprietários. O Short Blocker não é afiliado a nenhuma dessas empresas nem conta com a aprovação ou o patrocínio delas.

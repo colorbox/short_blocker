@@ -1,0 +1,40 @@
+Blockiere YouTube Shorts in Safari und nutze den Rest von YouTube weiter.
+Short Blocker blockiert nur den Bereich /shorts von youtube.com. Normale Videos, die Suche und deine Abos funktionieren wie gewohnt.
+Instagram Reels, Facebook Reels, TikTok und andere Kurzvideo-Seiten fügst du mit einem Tipp hinzu.
+
+SO FUNKTIONIERT ES: NUR EINEN TEIL EINER WEBSITE BLOCKIEREN
+Short Blocker blockiert nicht die ganze Website, sondern eine bestimmte Stelle darauf: eine Website plus einen URL-Pfad. Das funktioniert für jede Seite, die du lieber nicht öffnen möchtest, nicht nur für Kurzvideos.
+• Nach Website und Pfad blockieren (zum Beispiel youtube.com und /shorts)
+• „Alles unter diesem Pfad“ oder „nur diese Seite“ wählen
+• Festlegen, ob Adressen mit www. oder m. am Anfang eingeschlossen sind
+• URL einer Seite einfügen, um eine Regel zu erstellen
+• Jede Regel einzeln ein- und ausschalten oder alles auf einmal pausieren
+• Eine URL eingeben und sofort prüfen, ob sie blockiert wird
+
+WEBSITES, DIE DU MIT EINEM TIPP HINZUFÜGST
+• YouTube Shorts
+• Instagram Reels
+• Facebook Reels
+• TikTok (die gesamte Website)
+• Instagram „Entdecken“
+• X „Entdecken“
+• Reddit r/all und r/popular
+
+LINKS INNERHALB EINER WEBSITE
+Websites wie YouTube wechseln die Ansicht, ohne die Seite neu zu laden. Aktiviere die Erweiterung „Short Blocker Seitenschutz“, und du gelangst zurück zur vorherigen Seite, sobald sich eine blockierte Ansicht öffnet. Auf YouTube kann sie außerdem die Zugänge zu Shorts ausblenden. Unterstützte Websites: YouTube, Instagram, Facebook, X und Reddit.
+
+DATENSCHUTZ
+• Dein Browserverlauf und die URLs, die du öffnest, werden weder erfasst noch gesendet
+• Kein Account nötig
+• Regeln werden nur auf deinem Gerät gespeichert
+• Keine Werbung
+• Zur Verbesserung der App werden Nutzungsstatistiken erfasst (welche Funktionen verwendet werden). Sie enthalten niemals den Inhalt deiner Regeln oder URLs.
+
+GUT ZU WISSEN
+• Du musst zwei Safari-Erweiterungen in der App „Einstellungen“ aktivieren. Die Anleitung in der App führt dich Schritt für Schritt hindurch.
+• Das Blockieren gilt für Safari. Auf eigene Apps wie die YouTube-App oder auf andere Browser hat es keine Wirkung.
+• Dies ist keine Kindersicherung und kein Werkzeug für erzwungene Beschränkungen. Die Erweiterungen lassen sich jederzeit deaktivieren.
+• Das Blockieren von Links innerhalb einer Website hängt davon ab, wie die jeweilige Website aufgebaut ist. Eine blockierte Ansicht kann kurz zu sehen sein.
+
+MARKEN
+YouTube, Instagram, Facebook, TikTok, X und Reddit sind Marken oder eingetragene Marken ihrer jeweiligen Inhaber. Short Blocker steht in keiner Verbindung zu diesen Unternehmen und wird von ihnen weder unterstützt noch gesponsert.

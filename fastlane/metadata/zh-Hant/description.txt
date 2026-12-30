@@ -1,0 +1,40 @@
+在 Safari 中封鎖 YouTube Shorts，YouTube 的其他功能照常使用。
+Short Blocker 只封鎖 youtube.com 的 /shorts 部分，一般影片、搜尋和訂閱內容都不受影響。
+Instagram Reels、Facebook Reels、TikTok 等短影音頁面也能一鍵加入。
+
+運作方式：只封鎖網站的某個部分
+Short Blocker 不會封鎖整個網站，而是依「網站 + URL 路徑」封鎖其中的特定位置。不只是短影音，任何你不想打開的頁面都能這樣處理。
+• 依網站和路徑封鎖（例如 youtube.com 的 /shorts）
+• 可選擇「此路徑底下的所有內容」或「僅此頁面」
+• 可選擇是否包含以 www. 或 m. 開頭的網址
+• 貼上頁面的 URL 即可建立規則
+• 每條規則可個別開關，也可一鍵全部暫停
+• 輸入 URL，當場確認是否會被封鎖
+
+可一鍵加入的網站
+• YouTube Shorts
+• Instagram Reels
+• Facebook Reels
+• TikTok（整個網站）
+• Instagram「探索」
+• X「探索」
+• Reddit 的 r/all 和 r/popular
+
+站內連結同樣有效
+YouTube 這類網站在切換畫面時不會重新載入頁面。啟用延伸功能「Short Blocker 站內防護」後，一旦打開被封鎖的畫面，就會自動回到上一頁。在 YouTube 上還能隱藏 Shorts 的入口。支援的網站：YouTube、Instagram、Facebook、X、Reddit。
+
+隱私權
+• 不會收集或傳送你的瀏覽記錄和打開過的頁面 URL
+• 不需要註冊帳號
+• 規則只儲存在你的裝置上
+• 沒有廣告
+• 為了改進 App，會收集使用情況統計（使用了哪些功能），其中不包含規則內容和 URL
+
+使用須知
+• 需要在「設定」App 中啟用兩個 Safari 延伸功能，App 內的指南會逐步說明。
+• 封鎖只對 Safari 有效，不會影響 YouTube 等專用 App 或其他瀏覽器。
+• 本 App 不是家長監護或強制限制工具，延伸功能可以隨時關閉。
+• 站內連結的封鎖效果取決於網站的實作方式，被封鎖的畫面可能會短暫顯示。
+
+商標
+YouTube、Instagram、Facebook、TikTok、X 和 Reddit 是其各自所有者的商標或註冊商標。Short Blocker 與上述公司沒有任何關聯，也未獲得其認可或贊助。

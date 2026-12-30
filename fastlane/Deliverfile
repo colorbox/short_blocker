@@ -2,5 +2,5 @@
 metadata_path("fastlane/metadata")
 screenshots_path("fastlane/screenshots")
 app_rating_config_path("fastlane/metadata/app_rating_config.json")
-languages(["ja"])
+languages(%w[ja en-US en-GB en-AU en-CA zh-Hans zh-Hant ko es-ES es-MX fr-FR fr-CA de-DE it pt-BR pt-PT])
 price_tier(0)
