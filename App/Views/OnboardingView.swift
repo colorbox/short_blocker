@@ -1,3 +1,4 @@
+import SafariServices
 import SwiftUI
 import UIKit
 
@@ -17,10 +18,25 @@ struct OnboardingView: View {
                 }
 
                 Section {
-                    Step(number: 1, text: String(localized: "下のボタンで「設定」アプリを開く"))
-                    Step(number: 2, text: String(localized: "一覧に戻り、「アプリ」>「Safari」>「機能拡張」を開く"))
-                    Step(number: 3, text: String(localized: "「Short Blocker」をオンにする"))
-                    settingsButton
+                    if Self.canOpenExtensionSettings {
+                        Step(number: 1, text: String(localized: "下のボタンで Safari の機能拡張の設定を開く"))
+                        Step(number: 2, text: String(localized: "「Short Blocker」をオンにする"))
+                    } else {
+                        Step(number: 1, text: String(localized: "下のボタンで「設定」アプリを開く"))
+                        Step(number: 2, text: String(localized: "一覧に戻り、「アプリ」>「Safari」>「機能拡張」を開く"))
+                        Step(number: 3, text: String(localized: "「Short Blocker」をオンにする"))
+                    }
+                    // 2 つ渡すと、機能拡張の一覧が開いて両方が強調される。
+                    settingsButton(
+                        String(localized: "Safari の機能拡張を開く"),
+                        identifiers: [SharedStorage.contentBlockerIdentifier, Self.webExtensionIdentifier]
+                    )
+                    .accessibilityIdentifier("onboarding.openExtensions")
+                    if Self.canOpenExtensionSettings {
+                        Text("その画面が直接開かなかった場合は、「設定」の一覧から「アプリ」>「Safari」>「機能拡張」と進んでください。")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                     switch store.contentBlockerEnabled {
                     case true?:
                         StatusLabel(text: String(localized: "オンになっています"), symbol: "checkmark.circle.fill", tint: .green)
@@ -36,11 +52,20 @@ struct OnboardingView: View {
                 }
 
                 Section {
-                    Step(number: 1, text: String(localized: "同じ「機能拡張」の画面で「Short Blocker サイト内ガード」を開き、「機能拡張を許可」をオンにする"))
+                    if Self.canOpenExtensionSettings {
+                        Step(number: 1, text: String(localized: "下のボタンで「Short Blocker サイト内ガード」の設定を開き、「機能拡張を許可」をオンにする"))
+                    } else {
+                        Step(number: 1, text: String(localized: "同じ「機能拡張」の画面で「Short Blocker サイト内ガード」を開き、「機能拡張を許可」をオンにする"))
+                    }
                     Step(number: 2, text: String(localized: "その下に並ぶ youtube.com などを、「確認」から「許可」に変える"))
                     Text("「許可」は、Short Blocker がそのサイトで働けるようにする、という意味です。サイトを見られるようにする設定ではありません。「確認」や「拒否」のままではブロックできません。")
                         .font(.callout.weight(.semibold))
-                    settingsButton
+                    // 1 つだけ渡すと、その機能拡張の詳細（サイトごとの許可）が直接開く。
+                    settingsButton(
+                        String(localized: "サイト内ガードの設定を開く"),
+                        identifiers: [Self.webExtensionIdentifier]
+                    )
+                    .accessibilityIdentifier("onboarding.openSiteGuard")
                     siteGuardStatus
                 } header: {
                     Text("2. サイト内リンクのブロックを有効にする（YouTube などで必要）")
@@ -73,10 +98,32 @@ struct OnboardingView: View {
         }
     }
 
-    private var settingsButton: some View {
-        Button("「設定」を開く", systemImage: "gear") {
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+    /// Safari の機能拡張の設定を直接開けるのは iOS 26.2 以降。
+    /// それより前は、公開 API ではこのアプリ自身の設定画面までしか開けない。
+    private static var canOpenExtensionSettings: Bool {
+        if #available(iOS 26.2, *) { true } else { false }
+    }
+
+    private static var webExtensionIdentifier: String {
+        (Bundle.main.bundleIdentifier ?? "") + ".WebExtension"
+    }
+
+    private func settingsButton(_ directTitle: String, identifiers: [String]) -> some View {
+        Button(Self.canOpenExtensionSettings ? directTitle : String(localized: "「設定」を開く"), systemImage: "gear") {
+            Task { await openSettings(identifiers: identifiers) }
         }
+    }
+
+    private func openSettings(identifiers: [String]) async {
+        if #available(iOS 26.2, *) {
+            do {
+                try await SFSafariSettings.openExtensionsSettings(forIdentifiers: identifiers)
+                return
+            } catch {
+                // 開けなかった場合は、従来どおりアプリの設定画面へ。
+            }
+        }
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
 
     @ViewBuilder private var siteGuardStatus: some View {

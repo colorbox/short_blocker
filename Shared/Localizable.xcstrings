@@ -1601,6 +1601,70 @@
         }
       }
     },
+    "Safari の機能拡張を開く" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari-Erweiterungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Safari Extensions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir extensiones de Safari"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les extensions Safari"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri le estensioni di Safari"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari の機能拡張を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari 확장 프로그램 열기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir extensões do Safari"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Safari 扩展"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Safari 延伸功能"
+          }
+        }
+      }
+    },
     "Short Blocker" : {
       "localizations" : {
         "de" : {
@@ -5825,6 +5889,70 @@
         }
       }
     },
+    "その画面が直接開かなかった場合は、「設定」の一覧から「アプリ」>「Safari」>「機能拡張」と進んでください。" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls sich die Ansicht nicht direkt öffnet, gehe in der Liste der Einstellungen zu „Apps“ > „Safari“ > „Erweiterungen“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If that screen doesn’t open directly, go to Apps > Safari > Extensions from the Settings list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si esa pantalla no se abre directamente, ve a Apps > Safari > Extensiones desde la lista de Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cet écran ne s’ouvre pas directement, allez dans Apps > Safari > Extensions depuis la liste des Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la schermata non si apre direttamente, vai su App > Safari > Estensioni dall’elenco di Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その画面が直接開かなかった場合は、「設定」の一覧から「アプリ」>「Safari」>「機能拡張」と進んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 화면이 바로 열리지 않으면 설정 목록에서 ‘앱’ > ‘Safari’ > ‘확장 프로그램’으로 이동하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se essa tela não abrir diretamente, vá em Apps > Safari > Extensões na lista dos Ajustes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果没有直接打开该画面，请在“设置”列表中前往“App”>“Safari浏览器”>“扩展”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果沒有直接打開該畫面，請在「設定」列表中前往「App」>「Safari」>「延伸功能」。"
+          }
+        }
+      }
+    },
     "どこまでブロックしますか？" : {
       "localizations" : {
         "de" : {
@@ -6909,6 +7037,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "整個網站都是短影音，因此會阻擋整個 tiktok.com。"
+          }
+        }
+      }
+    },
+    "サイト内ガードの設定を開く" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenschutz-Einstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Site Guard Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ajustes de Guardia del sitio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages de Garde du site"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri le impostazioni di Guardia del sito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイト内ガードの設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이트 가드 설정 열기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ajustes de Guarda do site"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开站内防护设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開站內防護設定"
           }
         }
       }
@@ -10109,6 +10301,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "返回列表，打開「App」>「Safari」>「延伸功能」"
+          }
+        }
+      }
+    },
+    "下のボタンで Safari の機能拡張の設定を開く" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Safari-Erweiterungseinstellungen mit der Taste unten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Safari’s extension settings with the button below"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los ajustes de extensiones de Safari con el botón de abajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez les réglages des extensions Safari avec le bouton ci-dessous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri le impostazioni delle estensioni di Safari con il pulsante qui sotto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下のボタンで Safari の機能拡張の設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 버튼으로 Safari 확장 프로그램 설정 열기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra os ajustes de extensões do Safari com o botão abaixo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用下方按钮打开 Safari 的扩展设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用下方按鈕打開 Safari 的延伸功能設定"
+          }
+        }
+      }
+    },
+    "下のボタンで「Short Blocker サイト内ガード」の設定を開き、「機能拡張を許可」をオンにする" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne mit der Taste unten die Einstellungen von „Short Blocker Seitenschutz“ und aktiviere „Erweiterung erlauben“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the “Short Blocker Site Guard” settings with the button below and turn on “Allow Extension”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los ajustes de «Short Blocker Guardia del sitio» con el botón de abajo y activa «Permitir extensión»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez les réglages de « Short Blocker Garde du site » avec le bouton ci-dessous et activez « Autoriser l’extension »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri le impostazioni di “Short Blocker Guardia del sito” con il pulsante qui sotto e attiva “Consenti estensione”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下のボタンで「Short Blocker サイト内ガード」の設定を開き、「機能拡張を許可」をオンにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 버튼으로 ‘Short Blocker 사이트 가드’ 설정을 열고 ‘확장 프로그램 허용’ 켜기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra os ajustes de “Short Blocker Guarda do site” com o botão abaixo e ative “Permitir Extensão”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用下方按钮打开“Short Blocker 站内防护”的设置，然后打开“允许扩展”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用下方按鈕打開「Short Blocker 站內防護」的設定，然後開啟「允許延伸功能」"
           }
         }
       }
